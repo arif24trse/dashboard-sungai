@@ -1,1029 +1,1787 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sungai di Politeknik Caltex Riau</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>River Monitoring System | PCR</title>
 
-    <!-- PWA -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0369a1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Sungai PCR">
-    <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0369a1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 
-        :root {
-            --bg: #f1f5f9;
-            --panel: #ffffff;
-            --line: #e2e8f0;
-            --text: #0f172a;
-            --muted: #64748b;
-            --primary: #0ea5e9;
-            --primary-dark: #0369a1;
-            --ok: #059669;
-            --ok-bg: #d1fae5;
-            --warn: #b45309;
-            --warn-bg: #fef3c7;
-            --danger: #b91c1c;
-            --danger-bg: #fee2e2;
-        }
+<style>
+:root {
+    --bg:#f1f7fc;
+    --white:#fff;
+    --blue:#0284c7;
+    --blue-dark:#075985;
+    --blue-light:#e0f2fe;
+    --text:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --green:#059669;
+    --green-bg:#d1fae5;
+    --yellow:#b45309;
+    --yellow-bg:#fef3c7;
+    --red:#dc2626;
+    --red-bg:#fee2e2;
+}
 
-        body { background: var(--bg); color: var(--text); min-height: 100vh; position: relative; }
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',Arial,sans-serif;
+}
 
-        /* ===== WATERMARK ===== */
-        #watermark {
-            position: fixed;
-            inset: 0;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-size: min(480px, 70vw);
-            opacity: 0.08;
-            pointer-events: none;
-            z-index: 0;
-            display: none;
-        }
-        #watermark.show { display: block; }
+body {
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
 
-        /* ===== NAVBAR ===== */
-        .navbar {
-            background: var(--panel);
-            border-bottom: 1px solid var(--line);
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-        .nav-inner {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 14px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
-        .brand { display: flex; align-items: center; gap: 12px; }
-        .brand-icon {
-            width: 40px; height: 40px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #38bdf8, #0369a1);
-            display: grid; place-items: center;
-            color: #fff; font-size: 1.2rem;
-            overflow: hidden;
-            flex-shrink: 0;
-        }
-        .brand-icon img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
-        .brand h1 { font-size: 1.05rem; font-weight: 700; }
-        .brand small { color: var(--muted); font-size: 0.78rem; }
+button,select,input {font:inherit;}
 
-        .nav-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-        #sync-status {
-            font-size: 0.82rem;
-            font-weight: 600;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: #fef9c3;
-            color: #854d0e;
-            transition: all 0.3s ease;
-        }
-        #sync-status.ok { background: var(--ok-bg); color: var(--ok); }
-        #sync-status.err { background: var(--danger-bg); color: var(--danger); }
+.navbar {
+    background:white;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    z-index:20;
+}
 
-        .btn {
-            border: none;
-            padding: 9px 16px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.88rem;
-            cursor: pointer;
-            transition: background 0.2s ease;
-        }
-        .btn-primary { background: var(--primary); color: #fff; }
-        .btn-primary:hover { background: var(--primary-dark); }
-        .btn-ghost { background: #f1f5f9; color: var(--text); }
-        .btn-ghost:hover { background: #e2e8f0; }
-        .btn-danger { background: var(--danger-bg); color: var(--danger); }
-        .btn-danger:hover { background: #fecaca; }
+.nav-inner {
+    max-width:1250px;
+    margin:auto;
+    padding:14px 22px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+}
 
-        /* Dropdown unduh */
-        .dropdown { position: relative; }
-        .dl-menu {
-            position: absolute;
-            right: 0;
-            top: calc(100% + 6px);
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
-            min-width: 230px;
-            padding: 6px;
-            display: none;
-            z-index: 20;
-        }
-        .dl-menu.open { display: block; }
-        .dl-menu button {
-            display: block;
-            width: 100%;
-            text-align: left;
-            background: none;
-            border: none;
-            padding: 10px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.88rem;
-            color: var(--text);
-        }
-        .dl-menu button:hover { background: #f0f9ff; }
-        .dl-menu small { display: block; color: var(--muted); font-size: 0.74rem; margin-top: 2px; }
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
 
-        /* ===== LAYOUT ===== */
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 24px 20px 40px;
-            position: relative;
-            z-index: 1;
-        }
+.brand-icon {
+    width:44px;
+    height:44px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#38bdf8,#0369a1);
+    display:grid;
+    place-items:center;
+    color:white;
+    font-size:25px;
+    overflow:hidden;
+}
 
-        .metrics {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 18px;
-            margin-bottom: 20px;
-        }
-        .panel {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            padding: 22px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-        .metric { text-align: left; position: relative; overflow: hidden; }
-        .metric::after {
-            content: "";
-            position: absolute;
-            right: -20px; top: -20px;
-            width: 90px; height: 90px;
-            border-radius: 50%;
-            background: rgba(14, 165, 233, 0.08);
-        }
-        .label {
-            font-size: 0.74rem;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-        .value { font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-        .unit { font-size: 1rem; color: var(--muted); font-weight: 500; }
+.brand-icon img {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:none;
+}
 
-        .status-box {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 18px;
-            border-radius: 999px;
-            font-weight: 700;
-            font-size: 1rem;
-            letter-spacing: 0.5px;
-            margin-top: 6px;
-        }
-        .status-box::before {
-            content: "";
-            width: 9px; height: 9px;
-            border-radius: 50%;
-            background: currentColor;
-            animation: blink 1.4s infinite;
-        }
-        .st-normal  { background: var(--ok-bg);     color: var(--ok); }
-        .st-waspada { background: var(--warn-bg);   color: var(--warn); }
-        .st-bahaya  { background: var(--danger-bg); color: var(--danger); }
+.brand h1 {font-size:17px;}
+.brand small {font-size:12px;color:var(--muted);}
 
-        /* ===== MIDDLE ROW ===== */
-        .middle {
-            display: grid;
-            grid-template-columns: 1fr 2fr;
-            gap: 18px;
-            margin-bottom: 20px;
-        }
-        .panel-title {
-            font-size: 0.95rem;
-            font-weight: 700;
-            margin-bottom: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
+.nav-right {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
 
-        .tank {
-            position: relative;
-            height: 260px;
-            width: 110px;
-            margin: 0 auto;
-            border: 3px solid #cbd5e1;
-            border-radius: 10px 10px 16px 16px;
-            background: #f8fafc;
-            overflow: hidden;
-        }
-        .water {
-            position: absolute;
-            bottom: 0; left: 0;
-            width: 100%;
-            height: 0%;
-            background: linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%);
-            transition: height 0.8s ease;
-        }
-        .water::before {
-            content: "";
-            position: absolute;
-            top: -10px; left: -50%;
-            width: 200%; height: 20px;
-            background: rgba(255, 255, 255, 0.35);
-            border-radius: 40%;
-            animation: wave 3.5s linear infinite;
-        }
-        .tank-scale {
-            position: absolute;
-            right: 8px; top: 0; bottom: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            font-size: 0.65rem;
-            color: var(--muted);
-            padding: 6px 0;
-            pointer-events: none;
-        }
-        .tank-caption { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
+.sync {
+    font-size:12px;
+    padding:8px 12px;
+    border-radius:20px;
+    background:var(--yellow-bg);
+    color:var(--yellow);
+    font-weight:700;
+}
 
-        .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .controls label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-        .controls select {
-            padding: 7px 10px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            font-size: 0.82rem;
-            color: var(--text);
-            background: #fff;
-            cursor: pointer;
-        }
-        .controls select:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
-        .controls select:focus { outline: 2px solid #bae6fd; border-color: var(--primary); }
+.sync.ok {background:var(--green-bg);color:var(--green);}
+.sync.err {background:var(--red-bg);color:var(--red);}
 
-        .chart-info { margin-bottom: 8px; }
-        .chart-info small { color: var(--muted); font-size: 0.78rem; }
-        .chart-wrap { position: relative; height: 260px; }
+.btn {
+    border:0;
+    padding:9px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:13px;
+    font-weight:600;
+}
 
-        /* ===== TABLE ===== */
-        .table-wrap { overflow-x: auto; }
-        .log-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 480px; }
-        .log-table th, .log-table td {
-            padding: 12px 10px;
-            text-align: left;
-            border-bottom: 1px solid var(--line);
-        }
-        .log-table th {
-            color: var(--muted);
-            font-size: 0.74rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 600;
-            background: #f8fafc;
-        }
-        .log-table tbody tr:hover { background: #f0f9ff; }
-        .log-table tbody tr:first-child td { font-weight: 600; }
+.btn-primary {background:var(--blue);color:white;}
+.btn-primary:hover {background:var(--blue-dark);}
+.btn-light {background:#f1f5f9;color:var(--text);}
+.btn-danger {background:var(--red-bg);color:var(--red);}
 
-        /* ===== MODAL ===== */
-        .modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.45);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 100;
-        }
-        .modal.open { display: flex; }
-        .modal-box {
-            background: var(--panel);
-            border-radius: 14px;
-            width: 100%;
-            max-width: 360px;
-            padding: 24px;
-            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
-        }
-        .modal-box h2 { font-size: 1.05rem; margin-bottom: 4px; }
-        .modal-box p.desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
-        .field { margin-bottom: 12px; }
-        .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-        .field input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            font-size: 0.9rem;
-        }
-        .field input:focus { outline: 2px solid #bae6fd; border-color: var(--primary); }
-        .login-error { color: var(--danger); font-size: 0.8rem; min-height: 1.2em; margin-bottom: 8px; }
-        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
-        .admin-option {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 12px;
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            margin-bottom: 10px;
-        }
-        .admin-option span { font-size: 0.88rem; font-weight: 600; }
-        .admin-option small { display: block; color: var(--muted); font-weight: 400; font-size: 0.74rem; }
-        .hidden-input { display: none; }
+.container {
+    max-width:1250px;
+    padding:25px 22px 45px;
+    margin:auto;
+}
 
-        @keyframes wave { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.page-heading {margin-bottom:20px;}
+.page-heading h2 {font-size:23px;margin-bottom:5px;}
+.page-heading p {font-size:13px;color:var(--muted);}
 
-        @media (max-width: 760px) {
-            .middle { grid-template-columns: 1fr; }
-            .value { font-size: 2rem; }
-        }
-    </style>
+.panel {
+    background:white;
+    border:1px solid var(--line);
+    border-radius:15px;
+    padding:20px;
+    box-shadow:0 2px 5px rgba(15,23,42,.025);
+}
+
+.section-title {
+    font-size:15px;
+    font-weight:700;
+    margin-bottom:16px;
+}
+
+.metrics {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:15px;
+    margin-bottom:18px;
+}
+
+.metric {
+    position:relative;
+    overflow:hidden;
+    min-height:125px;
+}
+
+.metric:after {
+    content:"";
+    position:absolute;
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    background:#e0f2fe;
+    right:-25px;
+    top:-25px;
+}
+
+.metric-label {
+    font-size:11px;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.8px;
+    margin-bottom:14px;
+    position:relative;
+    z-index:1;
+}
+
+.metric-value {
+    font-size:30px;
+    font-weight:750;
+    color:var(--blue-dark);
+    position:relative;
+    z-index:1;
+}
+
+.metric-value span {
+    font-size:14px;
+    font-weight:500;
+    color:var(--muted);
+}
+
+.metric-note {
+    font-size:11px;
+    color:var(--muted);
+    margin-top:7px;
+}
+
+.status {
+    display:inline-block;
+    padding:8px 15px;
+    border-radius:20px;
+    font-weight:800;
+    font-size:14px;
+    position:relative;
+    z-index:1;
+}
+
+.normal {background:var(--green-bg);color:var(--green);}
+.waspada {background:var(--yellow-bg);color:var(--yellow);}
+.bahaya {background:var(--red-bg);color:var(--red);}
+
+/* VISUALISASI SUNGAI */
+
+.river-panel {margin-bottom:18px;}
+
+.river-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+}
+
+.live-label {
+    font-size:11px;
+    background:var(--blue-light);
+    color:var(--blue-dark);
+    padding:7px 11px;
+    border-radius:20px;
+    font-weight:700;
+}
+
+.river-visual {
+    width:100%;
+    overflow:hidden;
+    border-radius:12px;
+    background:linear-gradient(#f0f9ff,#dbeafe);
+}
+
+.river-visual svg {
+    display:block;
+    width:100%;
+    height:auto;
+    min-height:260px;
+}
+
+.river-legend {
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    margin-top:15px;
+    font-size:12px;
+    color:var(--muted);
+}
+
+.legend-item {
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.legend-dot {
+    width:11px;
+    height:11px;
+    border-radius:3px;
+}
+
+.river-description {
+    font-size:12px;
+    color:var(--muted);
+    margin-top:12px;
+    line-height:1.6;
+}
+
+.river-info {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+    margin-top:16px;
+}
+
+.info-box {
+    background:#f0f9ff;
+    padding:13px;
+    border-radius:10px;
+    border:1px solid #dbeafe;
+}
+
+.info-box small {
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin-bottom:5px;
+}
+
+.info-box strong {
+    color:var(--blue-dark);
+    font-size:18px;
+}
+
+/* GRAFIK */
+
+.chart-panel {margin-bottom:18px;}
+
+.chart-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:12px;
+}
+
+.filters {
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+.filters label {
+    font-size:12px;
+    color:var(--muted);
+    font-weight:600;
+}
+
+.filters select {
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:white;
+    color:var(--text);
+    font-size:12px;
+}
+
+.filters select:disabled {
+    background:#f1f5f9;
+    color:#94a3b8;
+}
+
+.chart-info {
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:12px;
+}
+
+.chart-wrap {height:300px;position:relative;}
+
+/* TABEL */
+
+.table-panel {margin-bottom:18px;}
+
+.table-wrap {overflow-x:auto;}
+
+table {
+    width:100%;
+    min-width:550px;
+    border-collapse:collapse;
+    font-size:13px;
+}
+
+th,td {
+    padding:13px 12px;
+    border-bottom:1px solid var(--line);
+    text-align:left;
+}
+
+th {
+    background:#f8fafc;
+    color:var(--muted);
+    font-size:11px;
+    text-transform:uppercase;
+}
+
+tbody tr:hover {background:#f0f9ff;}
+
+.badge {
+    padding:5px 9px;
+    border-radius:15px;
+    font-size:10px;
+    font-weight:800;
+}
+
+/* MODAL ADMIN */
+
+.modal {
+    position:fixed;
+    inset:0;
+    background:#0f172a80;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+    z-index:100;
+}
+
+.modal.open {display:flex;}
+
+.modal-box {
+    width:100%;
+    max-width:380px;
+    background:white;
+    padding:23px;
+    border-radius:14px;
+}
+
+.modal-box h3 {margin-bottom:7px;}
+.modal-box p {font-size:12px;color:var(--muted);margin-bottom:15px;}
+
+.field {margin-bottom:12px;}
+.field label {display:block;font-size:12px;margin-bottom:6px;}
+.field input {
+    width:100%;
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:8px;
+}
+
+.modal-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:15px;
+}
+
+.admin-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    margin-bottom:10px;
+    gap:10px;
+    font-size:13px;
+}
+
+.hidden {display:none;}
+
+#watermark {
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    background-position:center;
+    background-repeat:no-repeat;
+    background-size:min(480px,70vw);
+    opacity:.07;
+    display:none;
+}
+
+#watermark.show {display:block;}
+
+.container {position:relative;z-index:1;}
+
+footer {
+    text-align:center;
+    padding:15px;
+    font-size:11px;
+    color:var(--muted);
+}
+
+@media(max-width:900px) {
+    .metrics {grid-template-columns:repeat(2,1fr);}
+}
+
+@media(max-width:600px) {
+    .container {padding:17px 12px 30px;}
+    .nav-inner {padding:12px;}
+    .brand h1 {font-size:14px;}
+    .brand small {font-size:10px;}
+    .metrics {gap:10px;}
+    .metric {padding:15px;min-height:110px;}
+    .metric-value {font-size:24px;}
+    .panel {padding:15px;}
+    .river-info {grid-template-columns:1fr;}
+    .chart-wrap {height:250px;}
+    .river-visual svg {min-height:200px;}
+}
+</style>
 </head>
+
 <body>
 
 <div id="watermark"></div>
 
 <nav class="navbar">
-    <div class="nav-inner">
-        <div class="brand">
-            <div class="brand-icon">
-                <img id="logo-img" alt="Logo" style="display:none;">
-                <span id="logo-fallback">〰</span>
-            </div>
-            <div>
-                <h1>Sungai di Politeknik Caltex Riau</h1>
-                <small>Monitoring ketinggian air · Sumber data: Database MariaDB</small>
-            </div>
+<div class="nav-inner">
+
+    <div class="brand">
+        <div class="brand-icon">
+            <img id="logo-img" alt="Logo">
+            <span id="logo-fallback">〰</span>
         </div>
-        <div class="nav-right">
-            <span id="sync-status">Mengambil data...</span>
-            <button class="btn btn-ghost" id="admin-btn" title="Pengaturan admin">🔒 Admin</button>
-            <div class="dropdown">
-                <button class="btn btn-primary" id="dl-btn">⬇ Unduh Data ▾</button>
-                <div class="dl-menu" id="dl-menu">
-                    <button data-fmt="csv">CSV (Excel)<small>Data grafik yang sedang ditampilkan</small></button>
-                    <button data-fmt="json">JSON<small>Format data mentah untuk aplikasi lain</small></button>
-                </div>
-            </div>
+        <div>
+            <h1>River Monitoring System</h1>
+            <small>Politeknik Caltex Riau · Water Level Monitoring</small>
         </div>
     </div>
+
+    <div class="nav-right">
+        <span class="sync" id="sync-status">Menghubungkan...</span>
+        <button class="btn btn-light" id="admin-btn">🔒 Admin</button>
+        <button class="btn btn-primary" id="export-btn">⬇ Unduh</button>
+    </div>
+
+</div>
 </nav>
 
-<div class="container">
+<main class="container">
 
-    <div class="metrics">
-        <div class="panel metric">
-            <div class="label">Tinggi Air Sungai</div>
-            <div class="value" id="val-tinggi">0.0 <span class="unit">cm</span></div>
-        </div>
-        <div class="panel metric">
-            <div class="label">Jarak Sensor ke Air</div>
-            <div class="value" id="val-jarak">0.0 <span class="unit">cm</span></div>
-        </div>
-        <div class="panel metric">
-            <div class="label">Status Siaga</div>
-            <div id="val-status" class="status-box st-normal">NORMAL</div>
-        </div>
-    </div>
-
-    <div class="middle">
-        <div class="panel">
-            <div class="panel-title">Visual Ketinggian Air</div>
-            <div class="tank">
-                <div class="tank-scale">
-                    <span>200</span><span>150</span><span>100</span><span>50</span><span>0</span>
-                </div>
-                <div id="water-fill" class="water"></div>
-            </div>
-            <div class="tank-caption">Skala maksimum sensor: 200 cm</div>
-        </div>
-
-        <div class="panel">
-            <div class="panel-title">
-                <span>Grafik Ketinggian Air</span>
-                <div class="controls">
-                    <label for="sel-date">Tanggal</label>
-                    <select id="sel-date"></select>
-                    <label for="sel-hour">Jam</label>
-                    <select id="sel-hour" disabled></select>
-                </div>
-            </div>
-            <div class="chart-info"><small id="chart-info">Memuat...</small></div>
-            <div class="chart-wrap">
-                <canvas id="chart-tinggi"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <div class="panel">
-        <div class="panel-title">Riwayat Telemetri Terakhir</div>
-        <div class="table-wrap">
-            <table class="log-table">
-                <thead>
-                    <tr>
-                        <th>Waktu (WIB)</th>
-                        <th>Tinggi Air (cm)</th>
-                        <th>Jarak Sensor (cm)</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody id="log-body">
-                    <tr><td colspan="4" style="text-align:center; color:#64748b;">Memuat data...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+<div class="page-heading">
+    <h2>Monitoring Ketinggian Air Sungai</h2>
+    <p>Pemantauan kondisi permukaan air sungai secara real-time dan historis.</p>
 </div>
 
-<!-- Modal login admin -->
+<!-- METRIK -->
+
+<section class="metrics">
+
+    <div class="panel metric">
+        <div class="metric-label">Tinggi Air Sungai</div>
+        <div class="metric-value" id="val-tinggi">0.0 <span>cm</span></div>
+        <div class="metric-note">Ketinggian dari dasar sungai</div>
+    </div>
+
+    <div class="panel metric">
+        <div class="metric-label">Jarak Sensor ke Air</div>
+        <div class="metric-value" id="val-jarak">— <span>cm</span></div>
+        <div class="metric-note">Sensor ultrasonik bawah jembatan</div>
+    </div>
+
+    <div class="panel metric">
+        <div class="metric-label">Status Kondisi Sungai</div>
+        <div id="val-status" class="status normal">NORMAL</div>
+        <div class="metric-note">Berdasarkan status dari sistem</div>
+    </div>
+
+    <div class="panel metric">
+        <div class="metric-label">Kapasitas Ketinggian</div>
+        <div class="metric-value" id="val-percent">0 <span>%</span></div>
+        <div class="metric-note">Terhadap skala maksimum sensor</div>
+    </div>
+
+</section>
+
+<!-- VISUALISASI SUNGAI -->
+
+<section class="panel river-panel">
+
+    <div class="river-header">
+        <div class="section-title">Visualisasi Penampang Sungai</div>
+        <span class="live-label" id="visual-mode">● DATA LIVE</span>
+    </div>
+
+    <div class="river-visual">
+
+        <svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg"
+             role="img" aria-label="Visualisasi sungai, jembatan, dan sensor ultrasonik">
+
+            <defs>
+                <linearGradient id="waterGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#7dd3fc"/>
+                    <stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+
+                <linearGradient id="groundGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a3a3a3"/>
+                    <stop offset="100%" stop-color="#64748b"/>
+                </linearGradient>
+
+                <clipPath id="riverClip">
+                    <path d="M200 160 L700 160 L700 360 L200 360 Z"/>
+                </clipPath>
+            </defs>
+
+            <!-- Langit -->
+
+            <rect width="900" height="430" fill="#e0f2fe"/>
+
+            <!-- Awan -->
+
+            <g fill="white" opacity=".8">
+                <ellipse cx="120" cy="45" rx="45" ry="16"/>
+                <ellipse cx="145" cy="38" rx="25" ry="20"/>
+                <ellipse cx="170" cy="47" rx="35" ry="14"/>
+
+                <ellipse cx="750" cy="40" rx="42" ry="15"/>
+                <ellipse cx="775" cy="34" rx="23" ry="18"/>
+                <ellipse cx="800" cy="44" rx="30" ry="13"/>
+            </g>
+
+            <!-- Tebing kiri -->
+
+            <path d="M0 155 L200 155 L200 350 L0 350 Z"
+                  fill="url(#groundGradient)"/>
+
+            <!-- Tebing kanan -->
+
+            <path d="M700 155 L900 155 L900 350 L700 350 Z"
+                  fill="url(#groundGradient)"/>
+
+            <!-- Dasar sungai -->
+
+            <path d="M200 350 Q450 375 700 350 L700 400 L200 400 Z"
+                  fill="#64748b"/>
+
+            <!-- Air sungai -->
+
+            <g clip-path="url(#riverClip)">
+                <rect id="water-fill" x="200" y="310"
+                      width="500" height="100"
+                      fill="url(#waterGradient)"/>
+
+                <path id="water-wave"
+                      d="M200 310 Q250 300 300 310 T400 310 T500 310 T600 310 T700 310"
+                      stroke="#e0f2fe"
+                      stroke-width="4"
+                      fill="none"/>
+
+                <path d="M200 330 Q250 320 300 330 T400 330 T500 330 T600 330 T700 330"
+                      stroke="#bae6fd"
+                      stroke-width="2"
+                      opacity=".6"
+                      fill="none"/>
+            </g>
+
+            <!-- Jembatan -->
+
+            <rect x="0" y="82" width="900" height="22"
+                  rx="3" fill="#475569"/>
+
+            <rect x="0" y="104" width="900" height="9"
+                  fill="#94a3b8"/>
+
+            <!-- Penyangga jembatan -->
+
+            <rect x="170" y="113" width="18" height="42" fill="#64748b"/>
+            <rect x="712" y="113" width="18" height="42" fill="#64748b"/>
+
+            <!-- Sensor ultrasonik -->
+
+            <g>
+                <rect x="430" y="113" width="40" height="28"
+                      rx="5" fill="#0f172a"/>
+
+                <circle cx="440" cy="127" r="7" fill="#38bdf8"/>
+                <circle cx="460" cy="127" r="7" fill="#38bdf8"/>
+
+                <rect x="446" y="141" width="8" height="12" fill="#334155"/>
+
+                <text x="490" y="128" font-size="14"
+                      font-weight="bold" fill="#075985">
+                    SENSOR ULTRASONIK
+                </text>
+                <text x="490" y="146" font-size="11" fill="#475569">
+                    Terpasang di bawah jembatan
+                </text>
+            </g>
+
+            <!-- Garis pengukuran sensor -->
+
+            <line id="sensor-line"
+                  x1="450" y1="155" x2="450" y2="310"
+                  stroke="#dc2626" stroke-width="2"
+                  stroke-dasharray="7 5"/>
+
+            <circle id="sensor-point" cx="450" cy="310" r="6"
+                    fill="#dc2626" stroke="white" stroke-width="2"/>
+
+            <!-- Label jarak -->
+
+            <rect x="475" y="205" width="125" height="30"
+                  rx="6" fill="white" stroke="#93c5fd"/>
+
+            <text id="svg-distance" x="487" y="224"
+                  font-size="13" font-weight="bold" fill="#075985">
+                Jarak: -- cm
+            </text>
+
+            <!-- Label tebing kiri -->
+
+            <text x="30" y="185" font-size="15"
+                  font-weight="bold" fill="white">
+                TEBING KIRI
+            </text>
+
+            <text id="svg-left-height" x="30" y="207"
+                  font-size="14" fill="white">
+                200 cm
+            </text>
+
+            <!-- Label tebing kanan -->
+
+            <text x="745" y="185" font-size="15"
+                  font-weight="bold" fill="white">
+                TEBING KANAN
+            </text>
+
+            <text id="svg-right-height" x="745" y="207"
+                  font-size="14" fill="white">
+                210 cm
+            </text>
+
+            <!-- Label ketinggian air -->
+
+            <rect x="310" y="370" width="280" height="35"
+                  rx="8" fill="#075985"/>
+
+            <text id="svg-water-height" x="450" y="393"
+                  text-anchor="middle" font-size="16"
+                  font-weight="bold" fill="white">
+                TINGGI AIR: 0 cm
+            </text>
+
+            <!-- Dasar sungai -->
+
+            <text x="450" y="425" text-anchor="middle"
+                  font-size="11" fill="#475569">
+                DASAR SUNGAI
+            </text>
+
+        </svg>
+
+    </div>
+
+    <div class="river-legend">
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#0284c7"></span>
+            Permukaan air
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#475569"></span>
+            Struktur tebing
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#0f172a"></span>
+            Sensor ultrasonik
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#dc2626"></span>
+            Garis pengukuran
+        </div>
+    </div>
+
+    <p class="river-description">
+        Ilustrasi menunjukkan posisi sensor ultrasonik pada bagian bawah
+        jembatan yang menghadap ke permukaan air. Perubahan permukaan air
+        mengikuti pembacaan ketinggian dari database.
+    </p>
+
+    <div class="river-info">
+        <div class="info-box">
+            <small>Tinggi Tebing Kiri</small>
+            <strong id="left-height">200 cm</strong>
+        </div>
+
+        <div class="info-box">
+            <small>Tinggi Sensor / Acuan</small>
+            <strong id="sensor-height">200 cm</strong>
+        </div>
+
+        <div class="info-box">
+            <small>Tinggi Tebing Kanan</small>
+            <strong id="right-height">210 cm</strong>
+        </div>
+    </div>
+
+</section>
+
+<!-- GRAFIK -->
+
+<section class="panel chart-panel">
+
+    <div class="chart-header">
+        <div class="section-title">Grafik Ketinggian Air Sungai</div>
+
+        <div class="filters">
+            <label>Tanggal</label>
+            <select id="sel-date"></select>
+
+            <label>Jam</label>
+            <select id="sel-hour" disabled>
+                <option value="all">Seluruh hari</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="chart-info" id="chart-info">
+        Menunggu data...
+    </div>
+
+    <div class="chart-wrap">
+        <canvas id="chart-tinggi"></canvas>
+    </div>
+
+</section>
+
+<!-- RIWAYAT -->
+
+<section class="panel table-panel">
+
+    <div class="section-title">
+        Riwayat Telemetri Terakhir
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>Tinggi Air</th>
+                    <th>Jarak Sensor</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="log-body">
+                <tr>
+                    <td colspan="4" style="text-align:center">
+                        Menunggu data...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+    River Monitoring System · Politeknik Caltex Riau
+</footer>
+
+<!-- LOGIN -->
+
 <div class="modal" id="login-modal">
     <div class="modal-box">
-        <h2>Login Admin</h2>
-        <p class="desc">Masukkan username dan password untuk mengganti logo dan watermark.</p>
+        <h3>Login Administrator</h3>
+        <p>Masukkan akun untuk mengubah logo dan watermark.</p>
+
         <div class="field">
-            <label for="login-user">Username</label>
-            <input type="text" id="login-user" autocomplete="username">
+            <label>Username</label>
+            <input id="login-user" autocomplete="username">
         </div>
+
         <div class="field">
-            <label for="login-pass">Password</label>
-            <input type="password" id="login-pass" autocomplete="current-password">
+            <label>Password</label>
+            <input id="login-pass" type="password" autocomplete="current-password">
         </div>
-        <div class="login-error" id="login-error"></div>
+
+        <div id="login-error" style="color:red;font-size:12px"></div>
+
         <div class="modal-actions">
-            <button class="btn btn-ghost" id="login-cancel">Batal</button>
+            <button class="btn btn-light" id="login-cancel">Batal</button>
             <button class="btn btn-primary" id="login-submit">Masuk</button>
         </div>
     </div>
 </div>
 
-<!-- Modal panel admin -->
+<!-- ADMIN -->
+
 <div class="modal" id="admin-modal">
     <div class="modal-box">
-        <h2>Pengaturan Tampilan</h2>
-        <p class="desc">Pilih gambar dari file perangkat Anda. Pengaturan disimpan di browser ini.</p>
+        <h3>Pengaturan Tampilan</h3>
+        <p>Ganti logo dan watermark dashboard.</p>
 
-        <div class="admin-option">
-            <div>
-                <span>Ganti Logo</span>
-                <small>Tampil di pojok kiri navbar</small>
-            </div>
+        <div class="admin-row">
+            <span>Logo Dashboard</span>
             <button class="btn btn-primary" id="btn-logo">Pilih</button>
         </div>
-        <div class="admin-option">
-            <div>
-                <span>Ganti Watermark</span>
-                <small>Gambar transparan di background</small>
-            </div>
+
+        <div class="admin-row">
+            <span>Watermark</span>
             <button class="btn btn-primary" id="btn-wm">Pilih</button>
         </div>
 
-        <input type="file" id="file-logo" accept="image/*" class="hidden-input">
-        <input type="file" id="file-wm" accept="image/*" class="hidden-input">
+        <input type="file" id="file-logo" accept="image/*" class="hidden">
+        <input type="file" id="file-wm" accept="image/*" class="hidden">
 
         <div class="modal-actions">
             <button class="btn btn-danger" id="btn-reset">Reset</button>
-            <button class="btn btn-ghost" id="admin-close">Tutup</button>
+            <button class="btn btn-light" id="admin-close">Tutup</button>
         </div>
     </div>
 </div>
 
 <script>
-    // --- KONFIGURASI API DATABASE ---
-    // Ganti URL ini dengan alamat HTTPS Cloudflare Tunnel/server Debian Anda.
-    // Contoh: https://api-domain-anda.example.com/river-api/get_data.php
-    const API_URL = 'https://railway-sizes-turtle-diabetes.trycloudflare.com/river-api/get_data.php';
 
-    const TINGGI_MAX_SENSOR = 200.0; // cm
-    const JUMLAH_DATA = 100;
-    const JUMLAH_TABEL = 8;
-    const INTERVAL_MS = 15000;
-    const MAKS_HARI_RIWAYAT = 7;
-    const MAKS_RESULTS = 8000;
+// =====================================================
+// KONFIGURASI UTAMA
+// =====================================================
 
-    // --- LOGIN ADMIN ---
-    const ADMIN_USER = 'adlu';
-    const ADMIN_PASS = '123654';
-    const STORAGE_LOGO = 'sungai_logo';
-    const STORAGE_WM = 'sungai_watermark';
+// Gunakan URL API milik server lu.
+// URL tunnel lama dipertahankan sebagai contoh awal.
+const API_URL =
+'https://railway-sizes-turtle-diabetes.trycloudflare.com/river-api/get_data.php';
 
-    let liveFeeds = [];   // data terbaru (untuk metrik & tabel)
-    let chartFeeds = [];  // data yang sedang ditampilkan di grafik
-    let chart = null;
+// Pengaturan visual sungai
+const TINGGI_MAX_SENSOR = 200;
+const TINGGI_TEBING_KIRI = 200;
+const TINGGI_TEBING_KANAN = 210;
 
-    // ===== Helper =====
-    const num = v => parseFloat(v || 0);
-    const pad = n => String(n).padStart(2, '0');
+// Pengaturan database
+const JUMLAH_DATA = 100;
+const JUMLAH_TABEL = 8;
+const MAKS_RESULTS = 8000;
+const INTERVAL_MS = 15000;
+const MAKS_HARI_RIWAYAT = 7;
 
-    function getStatus(code) {
-        if (code === 3) return { text: 'BAHAYA',  cls: 'st-bahaya',  color: '#b91c1c' };
-        if (code === 2) return { text: 'WASPADA', cls: 'st-waspada', color: '#b45309' };
-        return { text: 'NORMAL', cls: 'st-normal', color: '#059669' };
+// Admin
+const ADMIN_USER = 'adlu';
+const ADMIN_PASS = '123654';
+
+const STORAGE_LOGO = 'river_logo';
+const STORAGE_WM = 'river_watermark';
+
+let liveFeeds = [];
+let chartFeeds = [];
+let chart = null;
+let historyRequestId = 0;
+
+const $ = id => document.getElementById(id);
+
+const pad = n => String(n).padStart(2,'0');
+const num = v => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+};
+
+// =====================================================
+// WAKTU
+// =====================================================
+
+function parseDbDate(value) {
+    if (!value) return new Date(NaN);
+
+    // DATETIME MariaDB dianggap sebagai waktu lokal browser.
+    return new Date(String(value).replace(' ','T'));
+}
+
+function formatTime(value, withDate=false) {
+    const d = parseDbDate(value);
+
+    if (Number.isNaN(d.getTime())) return '-';
+
+    return withDate
+        ? d.toLocaleString('id-ID')
+        : d.toLocaleTimeString('id-ID');
+}
+
+function toLocalSqlTime(d) {
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+// =====================================================
+// STATUS SUNGAI
+// =====================================================
+
+function getStatus(code) {
+    if (Number(code) === 3) {
+        return {
+            text:'BAHAYA',
+            cls:'bahaya',
+            color:'#dc2626'
+        };
     }
 
-    // Format waktu lokal browser (WIB) menjadi YYYY-MM-DD HH:MM:SS.
-    // Tidak memakai toISOString() agar tanggal tidak bergeser ke UTC.
-    function toLocalSqlTime(d) {
-        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    if (Number(code) === 2) {
+        return {
+            text:'WASPADA',
+            cls:'waspada',
+            color:'#b45309'
+        };
     }
 
-    // DATETIME MariaDB tidak membawa zona waktu; tampilkan sebagai waktu lokal.
-    function parseDbDate(value) {
-        if (!value) return new Date(NaN);
-        return new Date(String(value).replace(' ', 'T'));
+    return {
+        text:'NORMAL',
+        cls:'normal',
+        color:'#059669'
+    };
+}
+
+// =====================================================
+// API DATABASE
+// =====================================================
+
+async function requestFeeds(params={}) {
+
+    const url = new URL(API_URL);
+
+    Object.entries(params).forEach(([key,value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+            url.searchParams.set(key,value);
+        }
+    });
+
+    const response = await fetch(url.toString(),{
+        method:'GET',
+        headers:{
+            'Accept':'application/json'
+        },
+        cache:'no-store'
+    });
+
+    if (!response.ok) {
+        throw new Error('HTTP '+response.status);
     }
 
-    function formatTime(value, withDate = false) {
-        const d = parseDbDate(value);
-        if (Number.isNaN(d.getTime())) return '-';
-        return withDate ? d.toLocaleString('id-ID') : d.toLocaleTimeString('id-ID');
+    const data = await response.json();
+
+    if (data.success === false) {
+        throw new Error(data.message || 'API database error');
     }
 
-    function displayDistance(value) {
-        return value === null || value === undefined || value === ''
-            ? '—'
-            : num(value).toFixed(1);
+    if (!Array.isArray(data.feeds)) {
+        throw new Error('Data feeds tidak ditemukan.');
     }
 
-    async function requestFeeds(params = {}) {
-        const url = new URL(API_URL);
-        Object.entries(params).forEach(([key, value]) => {
-            if (value !== undefined && value !== null && value !== '') {
-                url.searchParams.set(key, value);
-            }
+    return data.feeds;
+}
+
+// =====================================================
+// SELECTOR TANGGAL DAN JAM
+// =====================================================
+
+function initSelectors() {
+
+    const dateSelect = $('sel-date');
+    const hourSelect = $('sel-hour');
+
+    dateSelect.add(new Option('Terbaru (Live)','live'));
+
+    const today = new Date();
+
+    for (let i=0; i<=MAKS_HARI_RIWAYAT; i++) {
+
+        const d = new Date(today);
+        d.setDate(today.getDate()-i);
+
+        const value =
+            `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+        let label = d.toLocaleDateString('id-ID',{
+            weekday:'long',
+            day:'numeric',
+            month:'long',
+            year:'numeric'
         });
 
-        const response = await fetch(url.toString(), {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' },
-            cache: 'no-store'
-        });
+        if (i===0) label = 'Hari ini · '+label;
+        if (i===1) label = 'Kemarin · '+label;
 
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const data = await response.json();
-        if (data.success === false) throw new Error(data.message || 'API error');
-        if (!Array.isArray(data.feeds)) {
-            throw new Error('Format API tidak sesuai: properti feeds tidak ditemukan.');
-        }
-        return data.feeds;
+        dateSelect.add(new Option(label,value));
     }
 
-    // ===== Pilihan Tanggal & Jam =====
-    function initSelectors() {
-        const selDate = document.getElementById('sel-date');
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-
-        selDate.add(new Option('Terbaru (live)', 'live'));
-
-        for (let i = 0; i <= MAKS_HARI_RIWAYAT; i++) {
-            const d = new Date(today);
-            d.setDate(today.getDate() - i);
-            const value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-            let label = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
-            if (i === 0) label = 'Hari ini · ' + label;
-            else if (i === 1) label = 'Kemarin · ' + label;
-            selDate.add(new Option(label, value));
-        }
-        selDate.value = 'live';
-
-        const selHour = document.getElementById('sel-hour');
-        selHour.add(new Option('Seluruh hari', 'all'));
-        for (let h = 0; h < 24; h++) {
-            selHour.add(new Option(`${pad(h)}:00 – ${pad(h)}:59`, String(h)));
-        }
-        selHour.value = 'all';
-
-        selDate.addEventListener('change', onRangeChange);
-        selHour.addEventListener('change', onRangeChange);
+    for (let h=0; h<24; h++) {
+        hourSelect.add(
+            new Option(`${pad(h)}:00 - ${pad(h)}:59`,String(h))
+        );
     }
 
-    function isLive() {
-        return document.getElementById('sel-date').value === 'live';
+    dateSelect.value = 'live';
+    hourSelect.value = 'all';
+
+    dateSelect.addEventListener('change',onRangeChange);
+    hourSelect.addEventListener('change',onRangeChange);
+}
+
+function isLive() {
+    return $('sel-date').value === 'live';
+}
+
+function getRange(dateStr,hourVal) {
+
+    const [y,m,d] = dateStr.split('-').map(Number);
+
+    let start,end;
+
+    if (hourVal==='all') {
+        start = new Date(y,m-1,d,0,0,0);
+        end = new Date(y,m-1,d+1,0,0,0);
+    } else {
+        const h = Number(hourVal);
+        start = new Date(y,m-1,d,h,0,0);
+        end = new Date(y,m-1,d,h+1,0,0);
     }
 
-    // Hitung awal & akhir periode (waktu lokal -> UTC)
-    function getRange(dateStr, hourVal) {
-        const [y, m, d] = dateStr.split('-').map(Number);
-        let start, end;
-        if (hourVal === 'all') {
-            start = new Date(y, m - 1, d, 0, 0, 0);
-            end = new Date(y, m - 1, d + 1, 0, 0, 0);
-        } else {
-            const h = Number(hourVal);
-            start = new Date(y, m - 1, d, h, 0, 0);
-            end = new Date(y, m - 1, d, h + 1, 0, 0);
-        }
-        end = new Date(end.getTime() - 1000);
-        return { start: toLocalSqlTime(start), end: toLocalSqlTime(end) };
+    end = new Date(end.getTime()-1000);
+
+    return {
+        start:toLocalSqlTime(start),
+        end:toLocalSqlTime(end)
+    };
+}
+
+async function onRangeChange() {
+
+    if (isLive()) {
+        historyRequestId++;
+        $('sel-hour').disabled = true;
+        $('visual-mode').innerText = '● DATA LIVE';
+
+        chartFeeds = liveFeeds;
+
+        updateChart(
+            chartFeeds,
+            'Data terbaru · '+JUMLAH_DATA+' titik terakhir'
+        );
+
+        return;
     }
 
-    async function onRangeChange() {
-        const dateVal = document.getElementById('sel-date').value;
-        const selHour = document.getElementById('sel-hour');
+    $('sel-hour').disabled = false;
+    $('visual-mode').innerText = '● DATA HISTORIS';
 
-        if (dateVal === 'live') {
-            selHour.disabled = true;
-            chartFeeds = liveFeeds;
-            updateChart(chartFeeds, 'Data terbaru · ' + JUMLAH_DATA + ' titik terakhir');
-        } else {
-            selHour.disabled = false;
-            await loadHistory();
-        }
-    }
+    await loadHistory();
+}
 
-    // ===== Grafik =====
-    function initChart() {
-        const ctx = document.getElementById('chart-tinggi').getContext('2d');
-        const gradient = ctx.createLinearGradient(0, 0, 0, 260);
-        gradient.addColorStop(0, 'rgba(14, 165, 233, 0.35)');
-        gradient.addColorStop(1, 'rgba(14, 165, 233, 0.02)');
+// =====================================================
+// GRAFIK CHART.JS
+// =====================================================
 
-        chart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: [],
-                datasets: [{
-                    label: 'Tinggi Air (cm)',
-                    data: [],
-                    borderColor: '#0284c7',
-                    backgroundColor: gradient,
-                    fill: true,
-                    tension: 0.35,
-                    pointRadius: 2,
-                    pointHoverRadius: 5,
-                    borderWidth: 2
-                }]
+function initChart() {
+
+    const ctx = $('chart-tinggi').getContext('2d');
+
+    const gradient = ctx.createLinearGradient(0,0,0,300);
+
+    gradient.addColorStop(0,'rgba(14,165,233,.35)');
+    gradient.addColorStop(1,'rgba(14,165,233,.02)');
+
+    chart = new Chart(ctx,{
+        type:'line',
+
+        data:{
+            labels:[],
+            datasets:[{
+                label:'Tinggi Air Sungai',
+                data:[],
+                borderColor:'#0284c7',
+                backgroundColor:gradient,
+                fill:true,
+                tension:.35,
+                borderWidth:2,
+                pointRadius:2,
+                pointHoverRadius:6
+            }]
+        },
+
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+
+            interaction:{
+                mode:'index',
+                intersect:false
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: { duration: 400 },
-                interaction: { mode: 'index', intersect: false },
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        suggestedMax: TINGGI_MAX_SENSOR,
-                        title: { display: true, text: 'Tinggi (cm)' },
-                        grid: { color: '#e2e8f0' }
-                    },
-                    x: {
-                        ticks: { maxRotation: 0, autoSkipPadding: 16 },
-                        grid: { display: false }
+
+            plugins:{
+                legend:{display:false},
+                tooltip:{
+                    callbacks:{
+                        label:context =>
+                            ' Tinggi air: '+context.parsed.y+' cm'
                     }
                 }
-            }
-        });
-    }
+            },
 
-    function updateChart(feeds, infoText) {
-        const multiDay = feeds.length > 1 &&
-            parseDbDate(feeds[0].created_at).toDateString() !== parseDbDate(feeds[feeds.length - 1].created_at).toDateString();
+            scales:{
+                y:{
+                    beginAtZero:true,
+                    suggestedMax:TINGGI_MAX_SENSOR,
+                    title:{
+                        display:true,
+                        text:'Ketinggian air (cm)'
+                    },
+                    grid:{color:'#e2e8f0'}
+                },
 
-        chart.data.labels = feeds.map(f => {
-            const d = parseDbDate(f.created_at);
-            const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            return multiDay
-                ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${jam}`
-                : jam;
-        });
-        chart.data.datasets[0].data = feeds.map(f => num(f.field1));
-        chart.data.datasets[0].pointRadius = feeds.length > 60 ? 0 : 2;
-        chart.update();
-
-        const info = feeds.length
-            ? `${infoText} · ${feeds.length} titik data`
-            : 'Tidak ada data pada periode ini';
-        document.getElementById('chart-info').innerText = info;
-    }
-
-    async function loadHistory() {
-        const dateVal = document.getElementById('sel-date').value;
-        const hourVal = document.getElementById('sel-hour').value;
-        const { start, end } = getRange(dateVal, hourVal);
-        document.getElementById('chart-info').innerText = 'Memuat riwayat...';
-
-        try {
-            chartFeeds = await requestFeeds({ start, end, limit: MAKS_RESULTS });
-            const label = hourVal === 'all'
-                ? 'Riwayat ' + document.getElementById('sel-date').selectedOptions[0].text
-                : `Riwayat ${dateVal} pukul ${pad(Number(hourVal))}:00–${pad(Number(hourVal))}:59`;
-            updateChart(chartFeeds, label);
-        } catch (err) {
-            console.error('History Error:', err);
-            chartFeeds = [];
-            updateChart([], 'Gagal memuat riwayat');
-            const sync = document.getElementById('sync-status');
-            sync.innerText = 'Gagal memuat riwayat';
-            sync.className = 'err';
-        }
-    }
-
-    // ===== Update Metrik, Status, Tangki =====
-    function updateMetrics(latest) {
-        const tinggiAir = num(latest.field1).toFixed(1);
-        const jarakSensor = displayDistance(latest.field2);
-        const st = getStatus(parseInt(latest.field3 || 1));
-
-        document.getElementById('val-tinggi').innerHTML = `${tinggiAir} <span class="unit">cm</span>`;
-        document.getElementById('val-jarak').innerHTML = `${jarakSensor} <span class="unit">cm</span>`;
-
-        const statusElem = document.getElementById('val-status');
-        statusElem.innerText = st.text;
-        statusElem.className = 'status-box ' + st.cls;
-
-        let percent = (tinggiAir / TINGGI_MAX_SENSOR) * 100;
-        if (percent > 100) percent = 100;
-        if (percent < 0) percent = 0;
-        const water = document.getElementById('water-fill');
-        water.style.height = `${percent}%`;
-        water.style.background = st.text === 'BAHAYA'
-            ? 'linear-gradient(180deg, #fca5a5, #dc2626)'
-            : st.text === 'WASPADA'
-                ? 'linear-gradient(180deg, #fde68a, #d97706)'
-                : 'linear-gradient(180deg, #7dd3fc, #0284c7)';
-    }
-
-    // ===== Tabel =====
-    function renderTable(feeds) {
-        const logBody = document.getElementById('log-body');
-        logBody.innerHTML = '';
-
-        if (!feeds.length) {
-            logBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b;">Belum ada data.</td></tr>';
-            return;
-        }
-
-        feeds.forEach(feed => {
-            const time = formatTime(feed.created_at);
-            const tAir = num(feed.field1).toFixed(1);
-            const jSensor = displayDistance(feed.field2);
-            const st = getStatus(parseInt(feed.field3 || 1));
-
-            logBody.insertAdjacentHTML('beforeend', `<tr>
-                <td>${time}</td>
-                <td>${tAir}</td>
-                <td>${jSensor}</td>
-                <td><b style="color:${st.color}">${st.text}</b></td>
-            </tr>`);
-        });
-    }
-
-    // ===== Ambil Data Terbaru dari API Database =====
-    async function fetchDatabaseData() {
-        const sync = document.getElementById('sync-status');
-
-        try {
-            const feeds = await requestFeeds({ limit: JUMLAH_DATA });
-
-            if (feeds.length > 0) {
-                // API mengirim data dari yang paling lama ke yang terbaru.
-                liveFeeds = feeds;
-                updateMetrics(feeds[feeds.length - 1]);
-                renderTable(feeds.slice(-JUMLAH_TABEL).reverse());
-
-                if (isLive()) {
-                    chartFeeds = liveFeeds;
-                    updateChart(chartFeeds, 'Data terbaru · ' + JUMLAH_DATA + ' titik terakhir');
+                x:{
+                    ticks:{
+                        maxRotation:0,
+                        autoSkip:true
+                    },
+                    grid:{display:false}
                 }
-
-                sync.innerText = 'Terhubung (' + new Date().toLocaleTimeString('id-ID') + ')';
-                sync.className = 'ok';
-            } else {
-                liveFeeds = [];
-                renderTable([]);
-                if (isLive()) {
-                    chartFeeds = [];
-                    updateChart([], 'Belum ada data');
-                }
-                sync.innerText = 'Belum ada data';
-                sync.className = '';
             }
-        } catch (err) {
-            console.error('API Database Error:', err);
-            sync.innerText = 'Gagal terhubung ke server';
-            sync.className = 'err';
         }
-    }
+    });
+}
 
-    // ===== Unduh Data =====
-    function downloadFile(content, filename, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        // Hapus URL setelah jeda, supaya browser sempat memulai unduhan
-        setTimeout(() => {
-            link.remove();
-            URL.revokeObjectURL(url);
-        }, 1000);
-    }
+function updateChart(feeds,infoText) {
 
-    function exportData(fmt) {
-        if (!chartFeeds.length) {
-            alert('Data belum tersedia untuk periode ini.');
-            return;
-        }
+    const multiDay = feeds.length>1 &&
+        parseDbDate(feeds[0].created_at).toDateString() !==
+        parseDbDate(feeds[feeds.length-1].created_at).toDateString();
 
-        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    chart.data.labels = feeds.map(f => {
 
-        if (fmt === 'csv') {
-            const header = 'Waktu,Tinggi Air (cm),Jarak Sensor (cm),Status';
-            const rows = chartFeeds.map(f => {
-                const waktu = formatTime(f.created_at, true);
-                const st = getStatus(parseInt(f.field3 || 1)).text;
-                return `"${waktu}",${num(f.field1).toFixed(1)},${displayDistance(f.field2)},${st}`;
-            });
-            downloadFile('\uFEFF' + [header, ...rows].join('\n'),
-                `telemetri_sungai_${stamp}.csv`, 'text/csv;charset=utf-8');
-        }
+        const d = parseDbDate(f.created_at);
 
-        if (fmt === 'json') {
-            const payload = chartFeeds.map(f => ({
-                waktu: f.created_at,
-                tinggi_air_cm: num(f.field1),
-                jarak_sensor_cm: f.field2 === null || f.field2 === undefined || f.field2 === '' ? null : num(f.field2),
-                status: getStatus(parseInt(f.field3 || 1)).text
-            }));
-            downloadFile(JSON.stringify(payload, null, 2),
-                `telemetri_sungai_${stamp}.json`, 'application/json');
-        }
-    }
+        if (Number.isNaN(d.getTime())) return '-';
 
-    // ===== Admin: Login & Pengaturan Gambar =====
-    const loginModal = document.getElementById('login-modal');
-    const adminModal = document.getElementById('admin-modal');
-
-    function openModal(m) { m.classList.add('open'); }
-    function closeModal(m) { m.classList.remove('open'); }
-
-    function openAdmin() {
-        document.getElementById('login-user').value = '';
-        document.getElementById('login-pass').value = '';
-        document.getElementById('login-error').innerText = '';
-        openModal(loginModal);
-        setTimeout(() => document.getElementById('login-user').focus(), 50);
-    }
-
-    function tryLogin() {
-        const u = document.getElementById('login-user').value.trim();
-        const p = document.getElementById('login-pass').value;
-        if (u === ADMIN_USER && p === ADMIN_PASS) {
-            closeModal(loginModal);
-            openModal(adminModal);
-        } else {
-            document.getElementById('login-error').innerText = 'Username atau password salah.';
-            document.getElementById('login-pass').value = '';
-            document.getElementById('login-pass').focus();
-        }
-    }
-
-    // Baca file gambar sebagai data URL
-    function readImage(file, callback) {
-        if (!file) return;
-        if (file.size > 2 * 1024 * 1024) {
-            alert('Ukuran gambar maksimal 2 MB agar tersimpan di browser.');
-            return;
-        }
-        const reader = new FileReader();
-        reader.onload = e => callback(e.target.result);
-        reader.readAsDataURL(file);
-    }
-
-    function applyLogo(dataUrl) {
-        const img = document.getElementById('logo-img');
-        const fallback = document.getElementById('logo-fallback');
-        if (dataUrl) {
-            img.src = dataUrl;
-            img.style.display = 'block';
-            fallback.style.display = 'none';
-        } else {
-            img.removeAttribute('src');
-            img.style.display = 'none';
-            fallback.style.display = '';
-        }
-    }
-
-    function applyWatermark(dataUrl) {
-        const wm = document.getElementById('watermark');
-        if (dataUrl) {
-            wm.style.backgroundImage = `url("${dataUrl}")`;
-            wm.classList.add('show');
-        } else {
-            wm.style.backgroundImage = '';
-            wm.classList.remove('show');
-        }
-    }
-
-    function saveSetting(key, value) {
-        try {
-            if (value) localStorage.setItem(key, value);
-            else localStorage.removeItem(key);
-        } catch (e) {
-            alert('Gagal menyimpan gambar: penyimpanan browser penuh.');
-        }
-    }
-
-    function loadSavedImages() {
-        try {
-            applyLogo(localStorage.getItem(STORAGE_LOGO));
-            applyWatermark(localStorage.getItem(STORAGE_WM));
-        } catch (e) { /* localStorage tidak tersedia */ }
-    }
-
-    // Event admin
-    document.getElementById('admin-btn').addEventListener('click', openAdmin);
-    document.getElementById('login-cancel').addEventListener('click', () => closeModal(loginModal));
-    document.getElementById('login-submit').addEventListener('click', tryLogin);
-    document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
-    document.getElementById('login-user').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('login-pass').focus(); });
-
-    document.getElementById('admin-close').addEventListener('click', () => closeModal(adminModal));
-    document.getElementById('btn-logo').addEventListener('click', () => document.getElementById('file-logo').click());
-    document.getElementById('btn-wm').addEventListener('click', () => document.getElementById('file-wm').click());
-
-    document.getElementById('file-logo').addEventListener('change', e => {
-        readImage(e.target.files[0], dataUrl => {
-            saveSetting(STORAGE_LOGO, dataUrl);
-            applyLogo(dataUrl);
+        const time = d.toLocaleTimeString('id-ID',{
+            hour:'2-digit',
+            minute:'2-digit'
         });
-        e.target.value = '';
+
+        return multiDay
+            ? `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${time}`
+            : time;
     });
 
-    document.getElementById('file-wm').addEventListener('change', e => {
-        readImage(e.target.files[0], dataUrl => {
-            saveSetting(STORAGE_WM, dataUrl);
-            applyWatermark(dataUrl);
+    chart.data.datasets[0].data =
+        feeds.map(f=>num(f.field1));
+
+    chart.data.datasets[0].pointRadius =
+        feeds.length>60 ? 0 : 2;
+
+    chart.update();
+
+    $('chart-info').innerText = feeds.length
+        ? `${infoText} · ${feeds.length} titik data`
+        : 'Tidak ada data pada periode ini';
+}
+
+async function loadHistory() {
+
+    const requestId = ++historyRequestId;
+
+    const date = $('sel-date').value;
+    const hour = $('sel-hour').value;
+
+    const {start,end} = getRange(date,hour);
+
+    $('chart-info').innerText = 'Mengambil data historis...';
+
+    try {
+
+        const feeds = await requestFeeds({
+            start,
+            end,
+            limit:MAKS_RESULTS
         });
-        e.target.value = '';
-    });
 
-    document.getElementById('btn-reset').addEventListener('click', () => {
-        if (!confirm('Kembalikan logo dan watermark ke tampilan awal?')) return;
-        saveSetting(STORAGE_LOGO, null);
-        saveSetting(STORAGE_WM, null);
-        applyLogo(null);
-        applyWatermark(null);
-    });
+        // Abaikan hasil permintaan lama jika pengguna sudah mengganti filter.
+        if (requestId !== historyRequestId) return;
 
-    // Klik di luar kotak modal untuk menutup
-    [loginModal, adminModal].forEach(m => {
-        m.addEventListener('click', e => { if (e.target === m) closeModal(m); });
-    });
+        if (isLive()) return;
 
-    // ===== Menu dropdown unduh =====
-    const dlBtn = document.getElementById('dl-btn');
-    const dlMenu = document.getElementById('dl-menu');
+        chartFeeds = feeds;
 
-    dlBtn.addEventListener('click', e => {
-        e.stopPropagation();
-        dlMenu.classList.toggle('open');
-    });
+        const label = hour==='all'
+            ? 'Riwayat '+date
+            : `Riwayat ${date} pukul ${pad(Number(hour))}:00`;
 
-    // Klik di dalam menu tidak menutupnya dulu, lalu jalankan unduhan
-    dlMenu.addEventListener('click', e => {
-        e.stopPropagation();
-        const btn = e.target.closest('button[data-fmt]');
-        if (!btn) return;
-        exportData(btn.dataset.fmt);
-        dlMenu.classList.remove('open');
-    });
+        updateChart(feeds,label);
 
-    // Klik di luar menu akan menutupnya
-    document.addEventListener('click', () => dlMenu.classList.remove('open'));
+    } catch(err) {
 
-    // ===== Service Worker (PWA) =====
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js');
+        if (requestId !== historyRequestId) return;
+
+        console.error(err);
+
+        chartFeeds = [];
+        updateChart([],'Gagal memuat riwayat');
+
+    }
+}
+
+// =====================================================
+// UPDATE METRIK DAN VISUALISASI
+// =====================================================
+
+function updateMetrics(feed) {
+
+    const tinggi = num(feed.field1);
+    const jarak = feed.field2;
+
+    const status = getStatus(feed.field3 || 1);
+
+    const percent = Math.max(
+        0,
+        Math.min(100,(tinggi/TINGGI_MAX_SENSOR)*100)
+    );
+
+    $('val-tinggi').innerHTML =
+        `${tinggi.toFixed(1)} <span>cm</span>`;
+
+    $('val-jarak').innerHTML =
+        `${jarak===null || jarak===undefined || jarak==='' ? '—' : num(jarak).toFixed(1)} <span>cm</span>`;
+
+    $('val-percent').innerHTML =
+        `${percent.toFixed(1)} <span>%</span>`;
+
+    $('val-status').innerText = status.text;
+    $('val-status').className = 'status '+status.cls;
+
+    updateRiverVisual(tinggi,jarak);
+}
+
+function updateRiverVisual(tinggi,jarak) {
+
+    const max = TINGGI_MAX_SENSOR;
+
+    // Area air:
+    // y=310 berarti air pada level 0 cm.
+    // y=160 berarti air pada level maksimum 200 cm.
+
+    const height = Math.max(0,Math.min(max,tinggi));
+    const percent = height/max;
+
+    const waterY = 310-(percent*150);
+
+    const water = $('water-fill');
+    const wave = $('water-wave');
+
+    water.setAttribute('y',waterY);
+    water.setAttribute('height',410-waterY);
+
+    wave.setAttribute(
+        'd',
+        `M200 ${waterY} Q250 ${waterY-7} 300 ${waterY} T400 ${waterY} T500 ${waterY} T600 ${waterY} T700 ${waterY}`
+    );
+
+    // Garis dari sensor menuju permukaan air.
+    $('sensor-line').setAttribute('y2',waterY);
+    $('sensor-point').setAttribute('cy',waterY);
+
+    // Label jarak.
+    $('svg-distance').textContent =
+        `Jarak: ${jarak===null || jarak===undefined || jarak==='' ? '—' : num(jarak).toFixed(1)} cm`;
+
+    // Label tinggi air.
+    $('svg-water-height').textContent =
+        `TINGGI AIR: ${height.toFixed(1)} cm`;
+
+    // Tebing dan tinggi acuan.
+    $('svg-left-height').textContent =
+        TINGGI_TEBING_KIRI+' cm';
+
+    $('svg-right-height').textContent =
+        TINGGI_TEBING_KANAN+' cm';
+
+    $('left-height').innerText =
+        TINGGI_TEBING_KIRI+' cm';
+
+    $('right-height').innerText =
+        TINGGI_TEBING_KANAN+' cm';
+
+    $('sensor-height').innerText =
+        TINGGI_MAX_SENSOR+' cm';
+}
+
+// =====================================================
+// TABEL RIWAYAT
+// =====================================================
+
+function renderTable(feeds) {
+
+    const body = $('log-body');
+    body.innerHTML = '';
+
+    if (!feeds.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="4" style="text-align:center">
+                    Belum ada data.
+                </td>
+            </tr>`;
+        return;
     }
 
-    // ===== Jalankan =====
-    loadSavedImages();
-    initSelectors();
-    initChart();
-    fetchDatabaseData();
-    setInterval(fetchDatabaseData, INTERVAL_MS);
+    feeds.forEach(feed=>{
+
+        const status = getStatus(feed.field3 || 1);
+
+        const tr = document.createElement('tr');
+
+        const values = [
+            formatTime(feed.created_at),
+            num(feed.field1).toFixed(1)+' cm',
+            feed.field2===null || feed.field2===undefined || feed.field2===''
+                ? '—'
+                : num(feed.field2).toFixed(1)+' cm'
+        ];
+
+        values.forEach(value=>{
+            const td = document.createElement('td');
+            td.textContent = value;
+            tr.appendChild(td);
+        });
+
+        const statusTd = document.createElement('td');
+        const badge = document.createElement('span');
+
+        badge.className = 'badge '+status.cls;
+        badge.textContent = status.text;
+
+        statusTd.appendChild(badge);
+        tr.appendChild(statusTd);
+
+        body.appendChild(tr);
+    });
+}
+
+// =====================================================
+// AMBIL DATA TERBARU
+// =====================================================
+
+async function fetchDatabaseData() {
+
+    const sync = $('sync-status');
+
+    try {
+
+        const feeds = await requestFeeds({
+            limit:JUMLAH_DATA
+        });
+
+        if (feeds.length>0) {
+
+            // Diasumsikan API mengirim urutan lama ke terbaru.
+            liveFeeds = feeds;
+
+            const latest = feeds[feeds.length-1];
+
+            updateMetrics(latest);
+
+            renderTable(
+                feeds.slice(-JUMLAH_TABEL).reverse()
+            );
+
+            if (isLive()) {
+
+                chartFeeds = liveFeeds;
+
+                updateChart(
+                    liveFeeds,
+                    'Data terbaru · '+JUMLAH_DATA+' titik terakhir'
+                );
+            }
+
+            sync.innerText =
+                'Terhubung · '+new Date().toLocaleTimeString('id-ID');
+
+            sync.className = 'sync ok';
+
+        } else {
+
+            liveFeeds = [];
+
+            renderTable([]);
+
+            if (isLive()) {
+                chartFeeds = [];
+                updateChart([],'Belum ada data');
+            }
+
+            sync.innerText = 'Belum ada data';
+            sync.className = 'sync';
+        }
+
+    } catch(err) {
+
+        console.error('Database Error:',err);
+
+        sync.innerText = 'Gagal terhubung';
+        sync.className = 'sync err';
+    }
+}
+
+// =====================================================
+// EKSPOR DATA CSV DAN JSON
+// =====================================================
+
+function downloadFile(content,filename,mime) {
+
+    const blob = new Blob([content],{type:mime});
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = filename;
+
+    document.body.appendChild(a);
+    a.click();
+
+    a.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function exportData(format) {
+
+    if (!chartFeeds.length) {
+        alert('Tidak ada data untuk diunduh.');
+        return;
+    }
+
+    const stamp = new Date()
+        .toISOString()
+        .slice(0,19)
+        .replace(/[:T]/g,'-');
+
+    if (format==='csv') {
+
+        const header =
+            'Waktu,Tinggi Air (cm),Jarak Sensor (cm),Status';
+
+        const rows = chartFeeds.map(f=>{
+
+            const status = getStatus(f.field3 || 1).text;
+
+            return [
+                `"${formatTime(f.created_at,true)}"`,
+                num(f.field1).toFixed(1),
+                f.field2===null || f.field2===undefined || f.field2===''
+                    ? ''
+                    : num(f.field2).toFixed(1),
+                status
+            ].join(',');
+        });
+
+        downloadFile(
+            '\uFEFF'+[header,...rows].join('\n'),
+            `river_monitoring_${stamp}.csv`,
+            'text/csv;charset=utf-8'
+        );
+    }
+
+    if (format==='json') {
+
+        const payload = chartFeeds.map(f=>({
+
+            waktu:f.created_at,
+
+            tinggi_air_cm:num(f.field1),
+
+            jarak_sensor_cm:
+                f.field2===null || f.field2===undefined || f.field2===''
+                ? null
+                : num(f.field2),
+
+            status:getStatus(f.field3 || 1).text
+
+        }));
+
+        downloadFile(
+            JSON.stringify(payload,null,2),
+            `river_monitoring_${stamp}.json`,
+            'application/json'
+        );
+    }
+}
+
+$('export-btn').addEventListener('click',()=>{
+
+    const format = prompt(
+        'Pilih format unduhan:\n1 = CSV (Excel)\n2 = JSON'
+    );
+
+    if (format==='1') exportData('csv');
+    if (format==='2') exportData('json');
+
+});
+
+// =====================================================
+// ADMIN DAN PENGATURAN GAMBAR
+// =====================================================
+
+const loginModal = $('login-modal');
+const adminModal = $('admin-modal');
+
+function openModal(modal) {
+    modal.classList.add('open');
+}
+
+function closeModal(modal) {
+    modal.classList.remove('open');
+}
+
+function openAdmin() {
+
+    $('login-user').value='';
+    $('login-pass').value='';
+    $('login-error').innerText='';
+
+    openModal(loginModal);
+}
+
+function tryLogin() {
+
+    const user = $('login-user').value.trim();
+    const pass = $('login-pass').value;
+
+    if (user===ADMIN_USER && pass===ADMIN_PASS) {
+
+        closeModal(loginModal);
+        openModal(adminModal);
+
+    } else {
+
+        $('login-error').innerText =
+            'Username atau password salah.';
+
+        $('login-pass').value='';
+    }
+}
+
+$('admin-btn').addEventListener('click',openAdmin);
+
+$('login-cancel').addEventListener(
+    'click',()=>closeModal(loginModal)
+);
+
+$('login-submit').addEventListener('click',tryLogin);
+
+$('login-pass').addEventListener('keydown',e=>{
+    if(e.key==='Enter') tryLogin();
+});
+
+$('admin-close').addEventListener(
+    'click',()=>closeModal(adminModal)
+);
+
+function readImage(file,callback) {
+
+    if(!file) return;
+
+    if(file.size>2*1024*1024) {
+        alert('Ukuran gambar maksimal 2 MB.');
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = e=>callback(e.target.result);
+
+    reader.readAsDataURL(file);
+}
+
+function applyLogo(data) {
+
+    if(data) {
+        $('logo-img').src=data;
+        $('logo-img').style.display='block';
+        $('logo-fallback').style.display='none';
+    } else {
+        $('logo-img').removeAttribute('src');
+        $('logo-img').style.display='none';
+        $('logo-fallback').style.display='block';
+    }
+}
+
+function applyWatermark(data) {
+
+    const wm=$('watermark');
+
+    if(data) {
+        wm.style.backgroundImage=`url("${data}")`;
+        wm.classList.add('show');
+    } else {
+        wm.style.backgroundImage='';
+        wm.classList.remove('show');
+    }
+}
+
+function saveSetting(key,value) {
+
+    try {
+        if(value) localStorage.setItem(key,value);
+        else localStorage.removeItem(key);
+    } catch(err) {
+        alert('Penyimpanan browser penuh.');
+    }
+}
+
+function loadImages() {
+
+    try {
+        applyLogo(localStorage.getItem(STORAGE_LOGO));
+        applyWatermark(localStorage.getItem(STORAGE_WM));
+    } catch(err) {}
+}
+
+$('btn-logo').addEventListener(
+    'click',()=>$('file-logo').click()
+);
+
+$('btn-wm').addEventListener(
+    'click',()=>$('file-wm').click()
+);
+
+$('file-logo').addEventListener('change',e=>{
+
+    readImage(e.target.files[0],data=>{
+
+        saveSetting(STORAGE_LOGO,data);
+        applyLogo(data);
+
+    });
+
+    e.target.value='';
+});
+
+$('file-wm').addEventListener('change',e=>{
+
+    readImage(e.target.files[0],data=>{
+
+        saveSetting(STORAGE_WM,data);
+        applyWatermark(data);
+
+    });
+
+    e.target.value='';
+});
+
+$('btn-reset').addEventListener('click',()=>{
+
+    if(!confirm('Reset logo dan watermark?')) return;
+
+    saveSetting(STORAGE_LOGO,null);
+    saveSetting(STORAGE_WM,null);
+
+    applyLogo(null);
+    applyWatermark(null);
+});
+
+[loginModal,adminModal].forEach(modal=>{
+
+    modal.addEventListener('click',e=>{
+        if(e.target===modal) closeModal(modal);
+    });
+
+});
+
+// =====================================================
+// SERVICE WORKER
+// =====================================================
+
+if('serviceWorker' in navigator) {
+
+    window.addEventListener('load',()=>{
+
+        navigator.serviceWorker.register('./sw.js')
+            .catch(err=>console.warn('PWA:',err));
+
+    });
+}
+
+// =====================================================
+// MENJALANKAN SISTEM
+// =====================================================
+
+loadImages();
+
+$('left-height').innerText=TINGGI_TEBING_KIRI+' cm';
+$('right-height').innerText=TINGGI_TEBING_KANAN+' cm';
+$('sensor-height').innerText=TINGGI_MAX_SENSOR+' cm';
+
+$('svg-left-height').textContent=TINGGI_TEBING_KIRI+' cm';
+$('svg-right-height').textContent=TINGGI_TEBING_KANAN+' cm';
+
+initSelectors();
+initChart();
+
+fetchDatabaseData();
+
+setInterval(fetchDatabaseData,INTERVAL_MS);
+
 </script>
 
 </body>
