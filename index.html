@@ -510,7 +510,6 @@ footer {
 
     <div class="nav-right">
         <span class="sync" id="sync-status">Menghubungkan...</span>
-        <button class="btn btn-light" id="refresh-btn" title="Muat ulang data sekarang">🔄 Refresh</button>
         <button class="btn btn-light" id="admin-btn">🔒 Admin</button>
         <button class="btn btn-primary" id="export-btn">⬇ Unduh</button>
     </div>
@@ -607,7 +606,7 @@ footer {
                 <ellipse cx="800" cy="44" rx="30" ry="13"/>
             </g>
 
-            <!-- Tanah Tanggul Kiri -->
+            <!-- Tanah Tanggul Kiri (Bibir Y = 165, lebih rendah 13 cm dari kanan) -->
             <path d="M0 173 L200 173 L200 355 L0 355 Z" fill="url(#soilGradient)"/>
             <g fill="#451a03" opacity="0.45">
                 <circle cx="45" cy="235" r="4"/>
@@ -621,7 +620,7 @@ footer {
             <path d="M18 165 L22 156 L26 165 M55 165 L58 155 L62 165 M95 165 L99 157 L103 165 M138 165 L142 155 L146 165 M178 165 L182 156 L186 165"
                   stroke="#16a34a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 
-            <!-- Tanah Tanggul Kanan -->
+            <!-- Tanah Tanggul Kanan (Bibir Y = 150, lebih tinggi +13 cm dari kiri) -->
             <path d="M700 158 L900 158 L900 355 L700 355 Z" fill="url(#soilGradient)"/>
             <g fill="#451a03" opacity="0.45">
                 <circle cx="735" cy="240" r="5"/>
@@ -639,7 +638,7 @@ footer {
             <path d="M0 355 L200 355 Q450 375 700 355 L900 355 L900 430 L0 430 Z"
                   fill="#451a03"/>
 
-            <!-- Garis Batas Bibir Tanggul Kiri -->
+            <!-- Garis Batas Bibir Tanggul Kiri (Titik Kritis Tumpah b_kiri = 0 cm) -->
             <line x1="200" y1="168" x2="700" y2="168"
                   stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
             <text x="208" y="162" font-size="10.5" font-weight="bold" fill="#92400e">
@@ -696,18 +695,18 @@ footer {
                 </text>
             </g>
 
-            <!-- Garis Pengukuran c -->
+            <!-- Garis Pengukuran c (Sensor ke Permukaan Air) -->
             <line id="sensor-line"
                   x1="450" y1="155" x2="450" y2="250"
                   stroke="#0284c7" stroke-width="2"
                   stroke-dasharray="5 4"/>
 
-            <!-- Garis Pengukuran b_kiri -->
+            <!-- Garis Pengukuran b_kiri (Permukaan Air ke Bibir Tanggul Kiri) -->
             <line id="spill-line-left"
                   x1="285" y1="168" x2="285" y2="250"
                   stroke="#dc2626" stroke-width="3"/>
 
-            <!-- Garis Pengukuran b_kanan -->
+            <!-- Garis Pengukuran b_kanan (Permukaan Air ke Bibir Tanggul Kanan) -->
             <line id="spill-line-right"
                   x1="615" y1="153" x2="615" y2="250"
                   stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
@@ -723,7 +722,7 @@ footer {
                 b_kiri: -- cm
             </text>
 
-            <!-- Label Jarak c -->
+            <!-- Label Jarak c (Sensor ke Air) -->
             <rect x="382" y="212" width="145" height="26"
                   rx="6" fill="white" stroke="#93c5fd"/>
             <text id="svg-distance" x="390" y="229"
@@ -861,7 +860,7 @@ footer {
 <section class="panel table-panel">
 
     <div class="section-title">
-        Riwayat Telemetri Terakhir (Auto-Sync Real-Time)
+        Riwayat Telemetri Terakhir (Interval 1 Menit)
     </div>
 
     <div class="table-wrap">
@@ -950,12 +949,13 @@ footer {
 <script>
 
 // =====================================================
-// KONFIGURASI UTAMA (REAL-TIME POLLING 5 DETIK & ANTI-CACHE)
+// KONFIGURASI UTAMA (KALIBRASI DATA SURVEI LAPANGAN)
 // =====================================================
 
 const API_URL = 'http://172.18.35.186/river-api/get_data.php';
 
 // Data hasil survei lapangan:
+// C_awal = 208 cm, A_awal = 149 cm, b_kiri_awal = 79 cm, b_kanan_awal = 92 cm
 const C_SURVEI_AWAL       = 208;
 const KEDALAMAN_ACUAN_A   = 149;
 const B_KIRI_AWAL         = 79;
@@ -965,15 +965,15 @@ const B_KANAN_AWAL        = 92;
 const D_TANGGUL_KIRI      = C_SURVEI_AWAL - B_KIRI_AWAL;  // 129 cm
 const D_TANGGUL_KANAN     = C_SURVEI_AWAL - B_KANAN_AWAL; // 116 cm
 
-// Batas status sungai
-const BATAS_WASPADA_B     = 45;
-const BATAS_BAHAYA_B      = 20;
+// Batas status sungai (Sinkron dengan ESP32)
+const BATAS_WASPADA_B     = 45; // Waspada jika b_kiri <= 45 cm
+const BATAS_BAHAYA_B      = 20; // Bahaya jika b_kiri <= 20 cm
 
-// Polling dipercepat ke 5 detik agar data langsung masuk tanpa perlu refresh browser
+// Pengaturan database & kecepatan refresh
 const JUMLAH_DATA       = 100;
 const JUMLAH_TABEL      = 8;
 const MAKS_RESULTS      = 8000;
-const INTERVAL_MS       = 5000;
+const INTERVAL_MS       = 60000; // 1 menit (sinkron dengan ESP32)
 const MAKS_HARI_RIWAYAT = 7;
 
 // Admin
@@ -1004,12 +1004,14 @@ function hitungNilaiB(feed) {
     const hasC = feed.field2 !== null && feed.field2 !== undefined && feed.field2 !== '';
     const jarakC = hasC ? num(feed.field2) : null;
 
+    // Jika c tersedia dari sensor, hitung b_kiri dan b_kanan secara presisi
     if (jarakC !== null && jarakC > 0) {
         const bKiri = Math.max(0, jarakC - D_TANGGUL_KIRI);
         const bKanan = Math.max(0, jarakC - D_TANGGUL_KANAN);
         return { jarakC, bKiri, bKanan };
     }
 
+    // Fallback jika hanya field1 yang tersedia
     const bKiri = Math.max(0, num(feed.field1));
     const bKanan = bKiri + (B_KANAN_AWAL - B_KIRI_AWAL);
     return { jarakC: null, bKiri, bKanan };
@@ -1063,7 +1065,7 @@ function getStatus(code, bKiri = null) {
 }
 
 // =====================================================
-// API DATABASE (BYPASS BROWSER & SERVICE WORKER CACHE)
+// API DATABASE
 // =====================================================
 
 async function requestFeeds(params={}) {
@@ -1075,17 +1077,14 @@ async function requestFeeds(params={}) {
         }
     });
 
-    // Parameter acak agar URL selalu unik dan tidak di-cache
-    url.searchParams.set('_t', `${Date.now()}_${Math.random().toString(36).slice(2,7)}`);
+    url.searchParams.set('_t', Date.now());
 
     const response = await fetch(url.toString(),{
         method:'GET',
         headers:{
-            'Accept':'application/json',
-            'Cache-Control':'no-cache, no-store, must-revalidate',
-            'Pragma':'no-cache'
+            'Accept':'application/json'
         },
-        cache:'reload'
+        cache:'no-store'
     });
 
     if (!response.ok) {
@@ -1338,6 +1337,7 @@ function updateMetrics(feed) {
     const { jarakC, bKiri, bKanan } = hitungNilaiB(feed);
     const status = getStatus(feed.field3, bKiri);
 
+    // Persentase keterisian relatif terhadap kondisi survei awal (79 cm = normal)
     const skalaMaks = B_KIRI_AWAL;
     const terisi = Math.max(0, skalaMaks - bKiri);
     const percent = Math.max(
@@ -1364,10 +1364,12 @@ function updateMetrics(feed) {
 }
 
 function updateRiverVisual(bKiri, bKanan, jarakC) {
+    // Y=168 adalah bibir tanggul kiri (b_kiri = 0 cm), Y=335 adalah posisi air surut
     const skalaVisual = 100;
     const clampedB = Math.max(0, Math.min(skalaVisual, bKiri));
     const ratioB = clampedB / skalaVisual;
 
+    // Jika b_kiri = 0, permukaan air berada tepat di Y = 168 (bibir tanggul kiri)
     const waterY = 168 + (ratioB * 165);
 
     const water = $('water-fill');
@@ -1387,12 +1389,15 @@ function updateRiverVisual(bKiri, bKanan, jarakC) {
         `M200 ${waterY+20} Q250 ${waterY+13} 300 ${waterY+20} T400 ${waterY+20} T500 ${waterY+20} T600 ${waterY+20} T700 ${waterY+20}`
     );
 
+    // Garis biru (c): sensor (Y=155) ke permukaan air (waterY)
     $('sensor-line').setAttribute('y2', waterY);
     $('sensor-point').setAttribute('cy', waterY);
 
+    // Garis merah (b_kiri): bibir tanggul kiri (Y=168) ke permukaan air (waterY)
     $('spill-line-left').setAttribute('y1', 168);
     $('spill-line-left').setAttribute('y2', waterY);
 
+    // Garis oranye (b_kanan): bibir tanggul kanan (Y=153) ke permukaan air (waterY)
     $('spill-line-right').setAttribute('y1', 153);
     $('spill-line-right').setAttribute('y2', waterY);
 
@@ -1477,7 +1482,7 @@ function renderTable(feeds) {
 }
 
 // =====================================================
-// AMBIL DATA TERBARU (ANTI-OVERLAP & REALTIME)
+// AMBIL DATA TERBARU (ANTI-OVERLAP)
 // =====================================================
 
 let isFetching = false;
@@ -1509,7 +1514,7 @@ async function fetchDatabaseData() {
             }
 
             sync.innerText =
-                'Live · '+new Date().toLocaleTimeString('id-ID');
+                'Terhubung · '+new Date().toLocaleTimeString('id-ID');
             sync.className = 'sync ok';
 
         } else {
@@ -1743,21 +1748,18 @@ $('btn-reset').addEventListener('click',()=>{
 });
 
 // =====================================================
-// SERVICE WORKER (HAPUS CACHE LAMA AGAR SELALU REALTIME)
+// SERVICE WORKER
 // =====================================================
 
 if('serviceWorker' in navigator) {
     window.addEventListener('load',()=>{
-        navigator.serviceWorker.getRegistrations().then(regs => {
-            regs.forEach(reg => reg.update());
-        });
         navigator.serviceWorker.register('./sw.js')
             .catch(err=>console.warn('PWA:',err));
     });
 }
 
 // =====================================================
-// MENJALANKAN SISTEM & AUTO-SYNC SAAT TAB AKTIF
+// MENJALANKAN SISTEM
 // =====================================================
 
 loadImages();
@@ -1773,25 +1775,8 @@ $('svg-right-height').textContent  = `b_kanan: ${B_KANAN_AWAL.toFixed(1)} cm`;
 initSelectors();
 initChart();
 
-// Jalankan pertama kali & ulangi setiap 5 detik
 fetchDatabaseData();
-setInterval(fetchDatabaseData, INTERVAL_MS);
-
-// Tombol refresh manual & auto-fetch saat tab dibuka kembali
-$('refresh-btn').addEventListener('click', () => {
-    if (isLive()) fetchDatabaseData();
-    else loadHistory();
-});
-
-document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && isLive()) {
-        fetchDatabaseData();
-    }
-});
-
-window.addEventListener('focus', () => {
-    if (isLive()) fetchDatabaseData();
-});
+setInterval(fetchDatabaseData,INTERVAL_MS);
 
 </script>
 
