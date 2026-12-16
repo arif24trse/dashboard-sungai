@@ -951,6 +951,10 @@ const KEDALAMAN_ACUAN_A   = 149; // A: Kedalaman air acuan awal (cm)
 const TINGGI_TEBING_KIRI  = 79;  // Tinggi tebing kiri (cm)
 const TINGGI_TEBING_KANAN = 92;  // Tinggi tebing kanan (cm)
 
+// Batas status sungai (Sinkron dengan ESP32)
+const BATAS_WASPADA_B     = 40;  // Waspada jika sisa ruang <= 40 cm
+const BATAS_BAHAYA_B      = 15;  // Bahaya jika sisa ruang <= 15 cm
+
 // Pengaturan database & kecepatan refresh
 const JUMLAH_DATA       = 100;
 const JUMLAH_TABEL      = 8;
@@ -1000,31 +1004,31 @@ function toLocalSqlTime(d) {
 }
 
 // =====================================================
-// STATUS SUNGAI
+// STATUS SUNGAI (SINKRON DENGAN NILAI b DAN SERVER)
 // =====================================================
 
-function getStatus(code) {
-    if (Number(code) === 3 || String(code).toLowerCase() === 'bahaya') {
-        return {
-            text:'BAHAYA',
-            cls:'bahaya',
-            color:'#dc2626'
-        };
+function getStatus(code, sisaTumpahB = null) {
+    // 1. Jika nilai b tersedia, validasi langsung berdasarkan ambang batas b
+    if (sisaTumpahB !== null && Number.isFinite(Number(sisaTumpahB))) {
+        const b = Number(sisaTumpahB);
+        if (b <= BATAS_BAHAYA_B) {
+            return { text:'BAHAYA', cls:'bahaya', color:'#dc2626' };
+        }
+        if (b <= BATAS_WASPADA_B) {
+            return { text:'WASPADA', cls:'waspada', color:'#b45309' };
+        }
+        return { text:'NORMAL', cls:'normal', color:'#059669' };
     }
 
-    if (Number(code) === 2 || String(code).toLowerCase() === 'waspada') {
-        return {
-            text:'WASPADA',
-            cls:'waspada',
-            color:'#b45309'
-        };
+    // 2. Fallback pembacaan kode/teks dari database
+    const raw = String(code || '').trim().toLowerCase();
+    if (raw === '3' || raw === 'bahaya') {
+        return { text:'BAHAYA', cls:'bahaya', color:'#dc2626' };
     }
-
-    return {
-        text:'NORMAL',
-        cls:'normal',
-        color:'#059669'
-    };
+    if (raw === '2' || raw === 'waspada') {
+        return { text:'WASPADA', cls:'waspada', color:'#b45309' };
+    }
+    return { text:'NORMAL', cls:'normal', color:'#059669' };
 }
 
 // =====================================================
@@ -1299,7 +1303,7 @@ async function loadHistory() {
 function updateMetrics(feed) {
     const sisaTumpahB = num(feed.field1); // b = c - d (sisa tinggi menuju tumpah)
     const jarakC      = feed.field2;      // c = jarak sensor ke permukaan air
-    const status      = getStatus(feed.field3 || 1);
+    const status      = getStatus(feed.field3, sisaTumpahB);
 
     // Persentase keterisian sungai (100% saat b = 0 cm / penuh sampai bibir tebing)
     const kapasitasMaks = KEDALAMAN_ACUAN_A;
@@ -1325,7 +1329,7 @@ function updateMetrics(feed) {
 }
 
 function updateRiverVisual(sisaTumpahB, jarakC) {
-    // Y=158 adalah bibir tebing (b = 0 cm), Y=345 adalah posisi air surut/dasar visual
+    // Y=158 adalah bibir tebing (b = 0 cm), Y=343 adalah posisi air surut/dasar visual
     const maxB = KEDALAMAN_ACUAN_A;
     const clampedB = Math.max(0, Math.min(maxB, sisaTumpahB));
     const ratioB = clampedB / maxB;
@@ -1405,7 +1409,7 @@ function renderTable(feeds) {
     }
 
     feeds.forEach(feed=>{
-        const status = getStatus(feed.field3 || 1);
+        const status = getStatus(feed.field3, num(feed.field1));
         const tr = document.createElement('tr');
 
         const values = [
@@ -1528,7 +1532,7 @@ function exportData(format) {
             'Waktu,Sisa Batas Tumpah b (cm),Jarak Sensor c (cm),Status';
 
         const rows = chartFeeds.map(f=>{
-            const status = getStatus(f.field3 || 1).text;
+            const status = getStatus(f.field3, num(f.field1)).text;
             return [
                 `"${formatTime(f.created_at,true)}"`,
                 num(f.field1).toFixed(1),
@@ -1554,7 +1558,7 @@ function exportData(format) {
                 f.field2===null || f.field2===undefined || f.field2===''
                 ? null
                 : num(f.field2),
-            status:getStatus(f.field3 || 1).text
+            status:getStatus(f.field3, num(f.field1)).text
         }));
 
         downloadFile(
