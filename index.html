@@ -521,7 +521,7 @@ footer {
 
 <div class="page-heading">
     <h2>Monitoring Ketinggian Air Sungai</h2>
-    <p>Pemantauan sisa batas aman permukaan air menuju bibir tebing sungai (Parameter b = c - d).</p>
+    <p>Pemantauan sisa batas aman permukaan air menuju bibir tanggul kiri (b_kiri) dan kanan (b_kanan).</p>
 </div>
 
 <!-- METRIK -->
@@ -529,9 +529,15 @@ footer {
 <section class="metrics">
 
     <div class="panel metric">
-        <div class="metric-label">Sisa Batas Tumpah (b)</div>
+        <div class="metric-label">Sisa Tanggul Kiri (b_kiri)</div>
         <div class="metric-value" id="val-tinggi">0.0 <span>cm</span></div>
-        <div class="metric-note">Jarak permukaan air ke bibir tebing</div>
+        <div class="metric-note">Acuan kritis tumpah (d_kiri = 129 cm)</div>
+    </div>
+
+    <div class="panel metric">
+        <div class="metric-label">Sisa Tanggul Kanan (b_kanan)</div>
+        <div class="metric-value" id="val-b-kanan">0.0 <span>cm</span></div>
+        <div class="metric-note">Lebih tinggi +13 cm (d_kanan = 116 cm)</div>
     </div>
 
     <div class="panel metric">
@@ -543,13 +549,7 @@ footer {
     <div class="panel metric">
         <div class="metric-label">Status Kondisi Sungai</div>
         <div id="val-status" class="status normal">NORMAL</div>
-        <div class="metric-note">0 cm = air mulai meluap dari tebing</div>
-    </div>
-
-    <div class="panel metric">
-        <div class="metric-label">Persentase Keterisian</div>
-        <div class="metric-value" id="val-percent">0 <span>%</span></div>
-        <div class="metric-note">100% = penuh hingga bibir tebing</div>
+        <div class="metric-note" id="val-percent-note">Keterisian: 0% · 0 cm = mulai tumpah</div>
     </div>
 
 </section>
@@ -566,7 +566,7 @@ footer {
     <div class="river-visual">
 
         <svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg"
-             role="img" aria-label="Visualisasi sungai, jembatan, tebing tanah berumput, dan sensor ultrasonik">
+             role="img" aria-label="Visualisasi sungai, jembatan, tanggul tanah berumput, dan sensor ultrasonik">
 
             <defs>
                 <linearGradient id="waterGradient" x1="0" y1="0" x2="0" y2="1">
@@ -588,7 +588,7 @@ footer {
                 </linearGradient>
 
                 <clipPath id="riverClip">
-                    <path d="M200 155 L700 155 L700 365 L200 365 Z"/>
+                    <path d="M200 145 L700 145 L700 365 L200 365 Z"/>
                 </clipPath>
             </defs>
 
@@ -606,9 +606,8 @@ footer {
                 <ellipse cx="800" cy="44" rx="30" ry="13"/>
             </g>
 
-            <!-- Tanah Tebing Kiri -->
-            <path d="M0 163 L200 163 L200 355 L0 355 Z" fill="url(#soilGradient)"/>
-            <!-- Tekstur Bintik Tanah Kiri -->
+            <!-- Tanah Tanggul Kiri (Bibir Y = 165, lebih rendah 13 cm dari kanan) -->
+            <path d="M0 173 L200 173 L200 355 L0 355 Z" fill="url(#soilGradient)"/>
             <g fill="#451a03" opacity="0.45">
                 <circle cx="45" cy="235" r="4"/>
                 <circle cx="110" cy="265" r="6"/>
@@ -616,16 +615,13 @@ footer {
                 <circle cx="75" cy="300" r="5"/>
                 <circle cx="145" cy="320" r="4"/>
             </g>
-            <!-- Lapisan Rumput Hijau Kiri -->
-            <path d="M0 155 L200 155 Q204 162 200 168 Q185 173 170 167 Q150 174 130 167 Q105 174 80 167 Q55 173 30 167 Q15 172 0 168 Z"
+            <path d="M0 165 L200 165 Q204 172 200 178 Q185 183 170 177 Q150 184 130 177 Q105 184 80 177 Q55 183 30 177 Q15 182 0 178 Z"
                   fill="url(#grassGradient)"/>
-            <!-- Helai Rumput Kiri -->
-            <path d="M18 155 L22 146 L26 155 M55 155 L58 145 L62 155 M95 155 L99 147 L103 155 M138 155 L142 145 L146 155 M178 155 L182 146 L186 155"
+            <path d="M18 165 L22 156 L26 165 M55 165 L58 155 L62 165 M95 165 L99 157 L103 165 M138 165 L142 155 L146 165 M178 165 L182 156 L186 165"
                   stroke="#16a34a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 
-            <!-- Tanah Tebing Kanan -->
-            <path d="M700 163 L900 163 L900 355 L700 355 Z" fill="url(#soilGradient)"/>
-            <!-- Tekstur Bintik Tanah Kanan -->
+            <!-- Tanah Tanggul Kanan (Bibir Y = 150, lebih tinggi +13 cm dari kiri) -->
+            <path d="M700 158 L900 158 L900 355 L700 355 Z" fill="url(#soilGradient)"/>
             <g fill="#451a03" opacity="0.45">
                 <circle cx="735" cy="240" r="5"/>
                 <circle cx="815" cy="225" r="4"/>
@@ -633,22 +629,20 @@ footer {
                 <circle cx="770" cy="310" r="4"/>
                 <circle cx="840" cy="330" r="5"/>
             </g>
-            <!-- Lapisan Rumput Hijau Kanan -->
-            <path d="M700 155 L900 155 L900 168 Q885 173 870 167 Q845 174 820 167 Q795 173 770 167 Q745 174 720 167 Q705 172 700 167 Z"
+            <path d="M700 150 L900 150 L900 163 Q885 168 870 162 Q845 169 820 162 Q795 168 770 162 Q745 169 720 162 Q705 167 700 162 Z"
                   fill="url(#grassGradient)"/>
-            <!-- Helai Rumput Kanan -->
-            <path d="M715 155 L719 146 L723 155 M758 155 L762 145 L766 155 M802 155 L806 147 L810 155 M848 155 L852 145 L856 155 M880 155 L884 147 L888 155"
+            <path d="M715 150 L719 141 L723 150 M758 150 L762 140 L766 150 M802 150 L806 142 L810 150 M848 150 L852 140 L856 150 M880 150 L884 142 L888 150"
                   stroke="#16a34a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 
             <!-- Dasar Sungai (Tanah Lumpur) -->
             <path d="M0 355 L200 355 Q450 375 700 355 L900 355 L900 430 L0 430 Z"
                   fill="#451a03"/>
 
-            <!-- Garis Batas Bibir Tebing / Tumpah (d = 208 cm) -->
-            <line x1="200" y1="158" x2="700" y2="158"
+            <!-- Garis Batas Bibir Tanggul Kiri (Titik Kritis Tumpah b_kiri = 0 cm) -->
+            <line x1="200" y1="168" x2="700" y2="168"
                   stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
-            <text x="210" y="150" font-size="11" font-weight="bold" fill="#92400e">
-                BATAS BIBIR TEBING / TUMPAH (b = 0 cm | d = 208 cm)
+            <text x="208" y="162" font-size="10.5" font-weight="bold" fill="#92400e">
+                BATAS TUMPAH TANGGUL KIRI (b_kiri = 0 cm)
             </text>
 
             <!-- Air Sungai -->
@@ -679,8 +673,8 @@ footer {
                   fill="#94a3b8"/>
 
             <!-- Penyangga Jembatan -->
-            <rect x="170" y="113" width="18" height="42" fill="#64748b"/>
-            <rect x="712" y="113" width="18" height="42" fill="#64748b"/>
+            <rect x="170" y="113" width="18" height="52" fill="#64748b"/>
+            <rect x="712" y="113" width="18" height="37" fill="#64748b"/>
 
             <!-- Sensor Ultrasonik -->
             <g>
@@ -692,12 +686,12 @@ footer {
 
                 <rect x="446" y="141" width="8" height="12" fill="#334155"/>
 
-                <text x="490" y="128" font-size="14"
+                <text x="488" y="128" font-size="13.5"
                       font-weight="bold" fill="#075985">
                     SENSOR ULTRASONIK
                 </text>
-                <text x="490" y="145" font-size="11" fill="#475569">
-                    Acuan ke bibir tebing (d) = 208 cm
+                <text x="488" y="144" font-size="11" fill="#475569">
+                    d_kiri = 129 cm | d_kanan = 116 cm
                 </text>
             </g>
 
@@ -707,58 +701,71 @@ footer {
                   stroke="#0284c7" stroke-width="2"
                   stroke-dasharray="5 4"/>
 
-            <!-- Garis Pengukuran b (Permukaan Air ke Bibir Tebing / Tumpah) -->
-            <line id="spill-line"
-                  x1="310" y1="158" x2="310" y2="250"
+            <!-- Garis Pengukuran b_kiri (Permukaan Air ke Bibir Tanggul Kiri) -->
+            <line id="spill-line-left"
+                  x1="285" y1="168" x2="285" y2="250"
                   stroke="#dc2626" stroke-width="3"/>
+
+            <!-- Garis Pengukuran b_kanan (Permukaan Air ke Bibir Tanggul Kanan) -->
+            <line id="spill-line-right"
+                  x1="615" y1="153" x2="615" y2="250"
+                  stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
 
             <circle id="sensor-point" cx="450" cy="250" r="6"
                     fill="#dc2626" stroke="white" stroke-width="2"/>
 
-            <!-- Label Jarak c (Sensor ke Air) -->
-            <rect x="468" y="185" width="165" height="28"
-                  rx="6" fill="white" stroke="#93c5fd"/>
-            <text id="svg-distance" x="478" y="203"
-                  font-size="12" font-weight="bold" fill="#075985">
-                Jarak Sensor (c): -- cm
-            </text>
-
-            <!-- Label Sisa b (Air ke Bibir Tumpah) -->
-            <rect x="215" y="185" width="180" height="28"
+            <!-- Label b_kiri -->
+            <rect x="208" y="182" width="165" height="26"
                   rx="6" fill="#fef2f2" stroke="#fca5a5"/>
-            <text id="svg-spill-distance" x="225" y="203"
-                  font-size="12" font-weight="bold" fill="#dc2626">
-                Sisa Tumpah (b): -- cm
+            <text id="svg-spill-left" x="216" y="199"
+                  font-size="11.5" font-weight="bold" fill="#dc2626">
+                b_kiri: -- cm
             </text>
 
-            <!-- Label Tebing Kiri -->
-            <text x="28" y="205" font-size="15"
+            <!-- Label Jarak c (Sensor ke Air) -->
+            <rect x="382" y="212" width="145" height="26"
+                  rx="6" fill="white" stroke="#93c5fd"/>
+            <text id="svg-distance" x="390" y="229"
+                  font-size="11.5" font-weight="bold" fill="#075985">
+                Sensor (c): -- cm
+            </text>
+
+            <!-- Label b_kanan -->
+            <rect x="525" y="182" width="168" height="26"
+                  rx="6" fill="#fffbeb" stroke="#fcd34d"/>
+            <text id="svg-spill-right" x="533" y="199"
+                  font-size="11.5" font-weight="bold" fill="#b45309">
+                b_kanan: -- cm
+            </text>
+
+            <!-- Label Tanggul Kiri -->
+            <text x="25" y="212" font-size="14"
                   font-weight="bold" fill="#fef08a">
-                TEBING KIRI
+                TANGGUL KIRI
             </text>
-            <text id="svg-left-height" x="28" y="227"
-                  font-size="14" font-weight="bold" fill="white">
-                79 cm
+            <text id="svg-left-height" x="25" y="233"
+                  font-size="13.5" font-weight="bold" fill="white">
+                b_kiri: 79.0 cm
             </text>
 
-            <!-- Label Tebing Kanan -->
-            <text x="742" y="205" font-size="15"
+            <!-- Label Tanggul Kanan -->
+            <text x="735" y="200" font-size="14"
                   font-weight="bold" fill="#fef08a">
-                TEBING KANAN
+                TANGGUL KANAN
             </text>
-            <text id="svg-right-height" x="742" y="227"
-                  font-size="14" font-weight="bold" fill="white">
-                92 cm
+            <text id="svg-right-height" x="735" y="221"
+                  font-size="13.5" font-weight="bold" fill="white">
+                b_kanan: 92.0 cm
             </text>
 
-            <!-- Label Utama Sisa Tinggi Menuju Tumpah (b) -->
-            <rect x="285" y="368" width="330" height="36"
+            <!-- Label Utama Sisa Batas Tumpah -->
+            <rect x="255" y="368" width="390" height="36"
                   rx="8" fill="#075985"/>
 
             <text id="svg-water-height" x="450" y="391"
-                  text-anchor="middle" font-size="15"
+                  text-anchor="middle" font-size="14.5"
                   font-weight="bold" fill="white">
-                SISA MENUJU TUMPAH (b): 0.0 cm
+                SISA TUMPAH KIRI: 0.0 cm | KANAN: 0.0 cm
             </text>
 
             <!-- Dasar Sungai -->
@@ -778,42 +785,43 @@ footer {
         </div>
         <div class="legend-item">
             <span class="legend-dot" style="background:#16a34a"></span>
-            Rumput & tanah tebing
-        </div>
-        <div class="legend-item">
-            <span class="legend-dot" style="background:#0f172a"></span>
-            Sensor ultrasonik
+            Rumput & tanah tanggul
         </div>
         <div class="legend-item">
             <span class="legend-dot" style="background:#dc2626"></span>
-            Sisa ruang menuju tumpah (b)
+            Sisa tanggul kiri (b_kiri = c - 129)
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot" style="background:#d97706"></span>
+            Sisa tanggul kanan (b_kanan = c - 116)
         </div>
     </div>
 
     <p class="river-description">
-        Ilustrasi menampilkan pengukuran sisa ruang vertikal <strong>(b = c - d)</strong> dari permukaan air hingga bibir tebing sungai.
-        Jika nilai <strong>b mendekati 0 cm</strong>, air telah mencapai bibir tebing kiri (79 cm) dan berpotensi meluap.
+        Berdasarkan data survei lapangan (<strong>c_awal = 208 cm</strong>, <strong>b_kiri = 79 cm</strong>, <strong>b_kanan = 92 cm</strong>),
+        jarak tetap dari sensor ke bibir tanggul kiri adalah <strong>129 cm</strong> dan ke tanggul kanan adalah <strong>116 cm</strong>.
+        Karena tanggul kiri lebih rendah 13 cm, nilai <strong>b_kiri</strong> menjadi acuan kritis peringatan banjir.
     </p>
 
     <div class="river-info">
         <div class="info-box">
-            <small>Tinggi Tebing Kiri (Titik Kritis)</small>
-            <strong id="left-height">79 cm</strong>
+            <small>Sisa Tanggul Kiri (Acuan Kritis)</small>
+            <strong id="left-height">79.0 cm</strong>
         </div>
 
         <div class="info-box">
-            <small>Jarak Sensor ke Bibir Tebing (d)</small>
+            <small>Jarak Sensor Survei Awal (c_awal)</small>
             <strong id="sensor-height">208 cm</strong>
         </div>
 
         <div class="info-box">
-            <small>Kedalaman Air Acuan Awal (A)</small>
+            <small>Kedalaman Air Survei Awal (A)</small>
             <strong id="water-ground-height">149 cm</strong>
         </div>
 
         <div class="info-box">
-            <small>Tinggi Tebing Kanan</small>
-            <strong id="right-height">92 cm</strong>
+            <small>Sisa Tanggul Kanan</small>
+            <strong id="right-height">92.0 cm</strong>
         </div>
     </div>
 
@@ -824,7 +832,7 @@ footer {
 <section class="panel chart-panel">
 
     <div class="chart-header">
-        <div class="section-title">Grafik Sisa Tinggi Menuju Tumpah (b)</div>
+        <div class="section-title">Grafik Sisa Tinggi Menuju Tumpah Tanggul Kiri (b_kiri)</div>
 
         <div class="filters">
             <label>Tanggal</label>
@@ -860,7 +868,8 @@ footer {
             <thead>
                 <tr>
                     <th>Waktu</th>
-                    <th>Sisa Tumpah (b)</th>
+                    <th>b_kiri (Kritis)</th>
+                    <th>b_kanan</th>
                     <th>Jarak Sensor (c)</th>
                     <th>Status</th>
                 </tr>
@@ -868,7 +877,7 @@ footer {
 
             <tbody id="log-body">
                 <tr>
-                    <td colspan="4" style="text-align:center">
+                    <td colspan="5" style="text-align:center">
                         Menunggu data...
                     </td>
                 </tr>
@@ -940,20 +949,25 @@ footer {
 <script>
 
 // =====================================================
-// KONFIGURASI UTAMA (IP SERVER BARU & INTERVAL 1 MENIT)
+// KONFIGURASI UTAMA (KALIBRASI DATA SURVEI LAPANGAN)
 // =====================================================
 
 const API_URL = 'http://172.18.35.186/river-api/get_data.php';
 
-// Pengaturan dimensi sungai & sensor (Sesuai data lapangan)
-const JARAK_SENSOR_D      = 208; // d: Jarak sensor ke bibir tebing (cm)
-const KEDALAMAN_ACUAN_A   = 149; // A: Kedalaman air acuan awal (cm)
-const TINGGI_TEBING_KIRI  = 79;  // Tinggi tebing kiri (cm)
-const TINGGI_TEBING_KANAN = 92;  // Tinggi tebing kanan (cm)
+// Data hasil survei lapangan:
+// C_awal = 208 cm, A_awal = 149 cm, b_kiri_awal = 79 cm, b_kanan_awal = 92 cm
+const C_SURVEI_AWAL       = 208;
+const KEDALAMAN_ACUAN_A   = 149;
+const B_KIRI_AWAL         = 79;
+const B_KANAN_AWAL        = 92;
+
+// Jarak tetap dari sensor ke bibir tanggul (d = C_awal - b_awal)
+const D_TANGGUL_KIRI      = C_SURVEI_AWAL - B_KIRI_AWAL;  // 129 cm
+const D_TANGGUL_KANAN     = C_SURVEI_AWAL - B_KANAN_AWAL; // 116 cm
 
 // Batas status sungai (Sinkron dengan ESP32)
-const BATAS_WASPADA_B     = 40;  // Waspada jika sisa ruang <= 40 cm
-const BATAS_BAHAYA_B      = 15;  // Bahaya jika sisa ruang <= 15 cm
+const BATAS_WASPADA_B     = 45; // Waspada jika b_kiri <= 45 cm
+const BATAS_BAHAYA_B      = 20; // Bahaya jika b_kiri <= 20 cm
 
 // Pengaturan database & kecepatan refresh
 const JUMLAH_DATA       = 100;
@@ -983,6 +997,27 @@ const num = v => {
 };
 
 // =====================================================
+// PERHITUNGAN NILAI b_kiri & b_kanan DARI FEED
+// =====================================================
+
+function hitungNilaiB(feed) {
+    const hasC = feed.field2 !== null && feed.field2 !== undefined && feed.field2 !== '';
+    const jarakC = hasC ? num(feed.field2) : null;
+
+    // Jika c tersedia dari sensor, hitung b_kiri dan b_kanan secara presisi
+    if (jarakC !== null && jarakC > 0) {
+        const bKiri = Math.max(0, jarakC - D_TANGGUL_KIRI);
+        const bKanan = Math.max(0, jarakC - D_TANGGUL_KANAN);
+        return { jarakC, bKiri, bKanan };
+    }
+
+    // Fallback jika hanya field1 yang tersedia
+    const bKiri = Math.max(0, num(feed.field1));
+    const bKanan = bKiri + (B_KANAN_AWAL - B_KIRI_AWAL);
+    return { jarakC: null, bKiri, bKanan };
+}
+
+// =====================================================
 // WAKTU
 // =====================================================
 
@@ -1004,13 +1039,12 @@ function toLocalSqlTime(d) {
 }
 
 // =====================================================
-// STATUS SUNGAI (SINKRON DENGAN NILAI b DAN SERVER)
+// STATUS SUNGAI
 // =====================================================
 
-function getStatus(code, sisaTumpahB = null) {
-    // 1. Jika nilai b tersedia, validasi langsung berdasarkan ambang batas b
-    if (sisaTumpahB !== null && Number.isFinite(Number(sisaTumpahB))) {
-        const b = Number(sisaTumpahB);
+function getStatus(code, bKiri = null) {
+    if (bKiri !== null && Number.isFinite(Number(bKiri))) {
+        const b = Number(bKiri);
         if (b <= BATAS_BAHAYA_B) {
             return { text:'BAHAYA', cls:'bahaya', color:'#dc2626' };
         }
@@ -1020,7 +1054,6 @@ function getStatus(code, sisaTumpahB = null) {
         return { text:'NORMAL', cls:'normal', color:'#059669' };
     }
 
-    // 2. Fallback pembacaan kode/teks dari database
     const raw = String(code || '').trim().toLowerCase();
     if (raw === '3' || raw === 'bahaya') {
         return { text:'BAHAYA', cls:'bahaya', color:'#dc2626' };
@@ -1179,7 +1212,7 @@ function initChart() {
         data:{
             labels:[],
             datasets:[{
-                label:'Sisa Batas Tumpah (b)',
+                label:'Sisa Tanggul Kiri (b_kiri)',
                 data:[],
                 borderColor:'#0284c7',
                 backgroundColor:gradient,
@@ -1203,17 +1236,17 @@ function initChart() {
                 tooltip:{
                     callbacks:{
                         label:context =>
-                            ' Sisa menuju tumpah (b): '+context.parsed.y+' cm'
+                            ' Sisa tanggul kiri (b_kiri): '+context.parsed.y+' cm'
                     }
                 }
             },
             scales:{
                 y:{
                     beginAtZero:true,
-                    suggestedMax:JARAK_SENSOR_D,
+                    suggestedMax:120,
                     title:{
                         display:true,
-                        text:'Sisa batas tumpah (cm)'
+                        text:'Sisa menuju tumpah (cm)'
                     },
                     grid:{color:'#e2e8f0'}
                 },
@@ -1250,7 +1283,7 @@ function updateChart(feeds,infoText) {
     });
 
     chart.data.datasets[0].data =
-        feeds.map(f=>num(f.field1));
+        feeds.map(f => Number(hitungNilaiB(f).bKiri.toFixed(1)));
 
     chart.data.datasets[0].pointRadius =
         feeds.length>60 ? 0 : 2;
@@ -1301,41 +1334,43 @@ async function loadHistory() {
 // =====================================================
 
 function updateMetrics(feed) {
-    const sisaTumpahB = num(feed.field1); // b = c - d (sisa tinggi menuju tumpah)
-    const jarakC      = feed.field2;      // c = jarak sensor ke permukaan air
-    const status      = getStatus(feed.field3, sisaTumpahB);
+    const { jarakC, bKiri, bKanan } = hitungNilaiB(feed);
+    const status = getStatus(feed.field3, bKiri);
 
-    // Persentase keterisian sungai (100% saat b = 0 cm / penuh sampai bibir tebing)
-    const kapasitasMaks = KEDALAMAN_ACUAN_A;
-    const terisi = Math.max(0, kapasitasMaks - sisaTumpahB);
+    // Persentase keterisian relatif terhadap kondisi survei awal (79 cm = normal)
+    const skalaMaks = B_KIRI_AWAL;
+    const terisi = Math.max(0, skalaMaks - bKiri);
     const percent = Math.max(
         0,
-        Math.min(100, (terisi / kapasitasMaks) * 100)
+        Math.min(100, (terisi / skalaMaks) * 100)
     );
 
     $('val-tinggi').innerHTML =
-        `${sisaTumpahB.toFixed(1)} <span>cm</span>`;
+        `${bKiri.toFixed(1)} <span>cm</span>`;
+
+    $('val-b-kanan').innerHTML =
+        `${bKanan.toFixed(1)} <span>cm</span>`;
 
     $('val-jarak').innerHTML =
-        `${jarakC===null || jarakC===undefined || jarakC==='' ? '—' : num(jarakC).toFixed(1)} <span>cm</span>`;
+        `${jarakC === null ? '—' : jarakC.toFixed(1)} <span>cm</span>`;
 
-    $('val-percent').innerHTML =
-        `${percent.toFixed(1)} <span>%</span>`;
+    $('val-percent-note').innerText =
+        `Keterisian tanggul kiri: ${percent.toFixed(0)}% · 0 cm = mulai tumpah`;
 
     $('val-status').innerText = status.text;
     $('val-status').className = 'status '+status.cls;
 
-    updateRiverVisual(sisaTumpahB, jarakC);
+    updateRiverVisual(bKiri, bKanan, jarakC);
 }
 
-function updateRiverVisual(sisaTumpahB, jarakC) {
-    // Y=158 adalah bibir tebing (b = 0 cm), Y=343 adalah posisi air surut/dasar visual
-    const maxB = KEDALAMAN_ACUAN_A;
-    const clampedB = Math.max(0, Math.min(maxB, sisaTumpahB));
-    const ratioB = clampedB / maxB;
+function updateRiverVisual(bKiri, bKanan, jarakC) {
+    // Y=168 adalah bibir tanggul kiri (b_kiri = 0 cm), Y=335 adalah posisi air surut
+    const skalaVisual = 100;
+    const clampedB = Math.max(0, Math.min(skalaVisual, bKiri));
+    const ratioB = clampedB / skalaVisual;
 
-    // Jika b = 0, permukaan air berada tepat di Y = 158 (bibir tebing/tumpah)
-    const waterY = 158 + (ratioB * 185);
+    // Jika b_kiri = 0, permukaan air berada tepat di Y = 168 (bibir tanggul kiri)
+    const waterY = 168 + (ratioB * 165);
 
     const water = $('water-fill');
     const wave  = $('water-wave');
@@ -1358,33 +1393,40 @@ function updateRiverVisual(sisaTumpahB, jarakC) {
     $('sensor-line').setAttribute('y2', waterY);
     $('sensor-point').setAttribute('cy', waterY);
 
-    // Garis merah (b): bibir tebing (Y=158) ke permukaan air (waterY)
-    $('spill-line').setAttribute('y1', 158);
-    $('spill-line').setAttribute('y2', waterY);
+    // Garis merah (b_kiri): bibir tanggul kiri (Y=168) ke permukaan air (waterY)
+    $('spill-line-left').setAttribute('y1', 168);
+    $('spill-line-left').setAttribute('y2', waterY);
+
+    // Garis oranye (b_kanan): bibir tanggul kanan (Y=153) ke permukaan air (waterY)
+    $('spill-line-right').setAttribute('y1', 153);
+    $('spill-line-right').setAttribute('y2', waterY);
 
     $('svg-distance').textContent =
-        `Jarak Sensor (c): ${jarakC===null || jarakC===undefined || jarakC==='' ? '—' : num(jarakC).toFixed(1)} cm`;
+        `Sensor (c): ${jarakC === null ? '—' : jarakC.toFixed(1)} cm`;
 
-    $('svg-spill-distance').textContent =
-        `Sisa Tumpah (b): ${sisaTumpahB.toFixed(1)} cm`;
+    $('svg-spill-left').textContent =
+        `b_kiri: ${bKiri.toFixed(1)} cm`;
+
+    $('svg-spill-right').textContent =
+        `b_kanan: ${bKanan.toFixed(1)} cm`;
 
     $('svg-water-height').textContent =
-        `SISA MENUJU TUMPAH (b): ${sisaTumpahB.toFixed(1)} cm`;
+        `SISA TUMPAH KIRI: ${bKiri.toFixed(1)} cm | KANAN: ${bKanan.toFixed(1)} cm`;
 
     $('svg-left-height').textContent =
-        TINGGI_TEBING_KIRI+' cm';
+        `b_kiri: ${bKiri.toFixed(1)} cm`;
 
     $('svg-right-height').textContent =
-        TINGGI_TEBING_KANAN+' cm';
+        `b_kanan: ${bKanan.toFixed(1)} cm`;
 
     $('left-height').innerText =
-        TINGGI_TEBING_KIRI+' cm';
+        `${bKiri.toFixed(1)} cm`;
 
     $('right-height').innerText =
-        TINGGI_TEBING_KANAN+' cm';
+        `${bKanan.toFixed(1)} cm`;
 
     $('sensor-height').innerText =
-        JARAK_SENSOR_D+' cm';
+        C_SURVEI_AWAL+' cm';
 
     $('water-ground-height').innerText =
         KEDALAMAN_ACUAN_A+' cm';
@@ -1401,7 +1443,7 @@ function renderTable(feeds) {
     if (!feeds.length) {
         body.innerHTML = `
             <tr>
-                <td colspan="4" style="text-align:center">
+                <td colspan="5" style="text-align:center">
                     Belum ada data.
                 </td>
             </tr>`;
@@ -1409,15 +1451,15 @@ function renderTable(feeds) {
     }
 
     feeds.forEach(feed=>{
-        const status = getStatus(feed.field3, num(feed.field1));
+        const { jarakC, bKiri, bKanan } = hitungNilaiB(feed);
+        const status = getStatus(feed.field3, bKiri);
         const tr = document.createElement('tr');
 
         const values = [
             formatTime(feed.created_at),
-            num(feed.field1).toFixed(1)+' cm',
-            feed.field2===null || feed.field2===undefined || feed.field2===''
-                ? '—'
-                : num(feed.field2).toFixed(1)+' cm'
+            bKiri.toFixed(1)+' cm',
+            bKanan.toFixed(1)+' cm',
+            jarakC === null ? '—' : jarakC.toFixed(1)+' cm'
         ];
 
         values.forEach(value=>{
@@ -1529,16 +1571,16 @@ function exportData(format) {
 
     if (format==='csv') {
         const header =
-            'Waktu,Sisa Batas Tumpah b (cm),Jarak Sensor c (cm),Status';
+            'Waktu,Sisa Tanggul Kiri b_kiri (cm),Sisa Tanggul Kanan b_kanan (cm),Jarak Sensor c (cm),Status';
 
         const rows = chartFeeds.map(f=>{
-            const status = getStatus(f.field3, num(f.field1)).text;
+            const { jarakC, bKiri, bKanan } = hitungNilaiB(f);
+            const status = getStatus(f.field3, bKiri).text;
             return [
                 `"${formatTime(f.created_at,true)}"`,
-                num(f.field1).toFixed(1),
-                f.field2===null || f.field2===undefined || f.field2===''
-                    ? ''
-                    : num(f.field2).toFixed(1),
+                bKiri.toFixed(1),
+                bKanan.toFixed(1),
+                jarakC === null ? '' : jarakC.toFixed(1),
                 status
             ].join(',');
         });
@@ -1551,15 +1593,16 @@ function exportData(format) {
     }
 
     if (format==='json') {
-        const payload = chartFeeds.map(f=>({
-            waktu:f.created_at,
-            sisa_batas_tumpah_b_cm:num(f.field1),
-            jarak_sensor_c_cm:
-                f.field2===null || f.field2===undefined || f.field2===''
-                ? null
-                : num(f.field2),
-            status:getStatus(f.field3, num(f.field1)).text
-        }));
+        const payload = chartFeeds.map(f=>{
+            const { jarakC, bKiri, bKanan } = hitungNilaiB(f);
+            return {
+                waktu:f.created_at,
+                sisa_tanggul_kiri_cm:Number(bKiri.toFixed(1)),
+                sisa_tanggul_kanan_cm:Number(bKanan.toFixed(1)),
+                jarak_sensor_c_cm:jarakC === null ? null : Number(jarakC.toFixed(1)),
+                status:getStatus(f.field3, bKiri).text
+            };
+        });
 
         downloadFile(
             JSON.stringify(payload,null,2),
@@ -1721,13 +1764,13 @@ if('serviceWorker' in navigator) {
 
 loadImages();
 
-$('left-height').innerText         = TINGGI_TEBING_KIRI+' cm';
-$('right-height').innerText        = TINGGI_TEBING_KANAN+' cm';
-$('sensor-height').innerText       = JARAK_SENSOR_D+' cm';
+$('left-height').innerText         = B_KIRI_AWAL.toFixed(1)+' cm';
+$('right-height').innerText        = B_KANAN_AWAL.toFixed(1)+' cm';
+$('sensor-height').innerText       = C_SURVEI_AWAL+' cm';
 $('water-ground-height').innerText = KEDALAMAN_ACUAN_A+' cm';
 
-$('svg-left-height').textContent   = TINGGI_TEBING_KIRI+' cm';
-$('svg-right-height').textContent  = TINGGI_TEBING_KANAN+' cm';
+$('svg-left-height').textContent   = `b_kiri: ${B_KIRI_AWAL.toFixed(1)} cm`;
+$('svg-right-height').textContent  = `b_kanan: ${B_KANAN_AWAL.toFixed(1)} cm`;
 
 initSelectors();
 initChart();
