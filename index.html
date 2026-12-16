@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>River Monitoring System | PCR</title>
 
-<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0369a1">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 
@@ -574,14 +573,12 @@ footer {
                     <stop offset="100%" stop-color="#0284c7"/>
                 </linearGradient>
 
-                <!-- Gradien Tanah Cokelat -->
                 <linearGradient id="soilGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#854d0e"/>
                     <stop offset="35%" stop-color="#713f12"/>
                     <stop offset="100%" stop-color="#451a03"/>
                 </linearGradient>
 
-                <!-- Gradien Rumput Hijau -->
                 <linearGradient id="grassGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#4ade80"/>
                     <stop offset="100%" stop-color="#15803d"/>
@@ -606,7 +603,7 @@ footer {
                 <ellipse cx="800" cy="44" rx="30" ry="13"/>
             </g>
 
-            <!-- Tanah Tanggul Kiri (Bibir Y = 165, lebih rendah 13 cm dari kanan) -->
+            <!-- Tanah Tanggul Kiri -->
             <path d="M0 173 L200 173 L200 355 L0 355 Z" fill="url(#soilGradient)"/>
             <g fill="#451a03" opacity="0.45">
                 <circle cx="45" cy="235" r="4"/>
@@ -620,7 +617,7 @@ footer {
             <path d="M18 165 L22 156 L26 165 M55 165 L58 155 L62 165 M95 165 L99 157 L103 165 M138 165 L142 155 L146 165 M178 165 L182 156 L186 165"
                   stroke="#16a34a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 
-            <!-- Tanah Tanggul Kanan (Bibir Y = 150, lebih tinggi +13 cm dari kiri) -->
+            <!-- Tanah Tanggul Kanan -->
             <path d="M700 158 L900 158 L900 355 L700 355 Z" fill="url(#soilGradient)"/>
             <g fill="#451a03" opacity="0.45">
                 <circle cx="735" cy="240" r="5"/>
@@ -634,11 +631,11 @@ footer {
             <path d="M715 150 L719 141 L723 150 M758 150 L762 140 L766 150 M802 150 L806 142 L810 150 M848 150 L852 140 L856 150 M880 150 L884 142 L888 150"
                   stroke="#16a34a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 
-            <!-- Dasar Sungai (Tanah Lumpur) -->
+            <!-- Dasar Sungai -->
             <path d="M0 355 L200 355 Q450 375 700 355 L900 355 L900 430 L0 430 Z"
                   fill="#451a03"/>
 
-            <!-- Garis Batas Bibir Tanggul Kiri (Titik Kritis Tumpah b_kiri = 0 cm) -->
+            <!-- Garis Batas Bibir Tanggul Kiri -->
             <line x1="200" y1="168" x2="700" y2="168"
                   stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
             <text x="208" y="162" font-size="10.5" font-weight="bold" fill="#92400e">
@@ -695,18 +692,18 @@ footer {
                 </text>
             </g>
 
-            <!-- Garis Pengukuran c (Sensor ke Permukaan Air) -->
+            <!-- Garis Pengukuran c -->
             <line id="sensor-line"
                   x1="450" y1="155" x2="450" y2="250"
                   stroke="#0284c7" stroke-width="2"
                   stroke-dasharray="5 4"/>
 
-            <!-- Garis Pengukuran b_kiri (Permukaan Air ke Bibir Tanggul Kiri) -->
+            <!-- Garis Pengukuran b_kiri -->
             <line id="spill-line-left"
                   x1="285" y1="168" x2="285" y2="250"
                   stroke="#dc2626" stroke-width="3"/>
 
-            <!-- Garis Pengukuran b_kanan (Permukaan Air ke Bibir Tanggul Kanan) -->
+            <!-- Garis Pengukuran b_kanan -->
             <line id="spill-line-right"
                   x1="615" y1="153" x2="615" y2="250"
                   stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
@@ -722,7 +719,7 @@ footer {
                 b_kiri: -- cm
             </text>
 
-            <!-- Label Jarak c (Sensor ke Air) -->
+            <!-- Label Jarak c -->
             <rect x="382" y="212" width="145" height="26"
                   rx="6" fill="white" stroke="#93c5fd"/>
             <text id="svg-distance" x="390" y="229"
@@ -860,7 +857,7 @@ footer {
 <section class="panel table-panel">
 
     <div class="section-title">
-        Riwayat Telemetri Terakhir (Interval 1 Menit)
+        Riwayat Telemetri Terakhir (Realtime Auto-Update)
     </div>
 
     <div class="table-wrap">
@@ -949,13 +946,16 @@ footer {
 <script>
 
 // =====================================================
-// KONFIGURASI UTAMA (KALIBRASI DATA SURVEI LAPANGAN)
+// KONFIGURASI UTAMA
 // =====================================================
 
-const API_URL = 'http://172.18.35.186/river-api/get_data.php';
+// Jika halaman diakses langsung dari server 172.18.35.186, pakai path relatif agar bebas CORS.
+// Jika dibuka dari luar / file lokal, gunakan alamat lengkap server Debian.
+const API_URL = (window.location.hostname === '172.18.35.186')
+    ? 'get_data.php'
+    : 'http://172.18.35.186/river-api/get_data.php';
 
 // Data hasil survei lapangan:
-// C_awal = 208 cm, A_awal = 149 cm, b_kiri_awal = 79 cm, b_kanan_awal = 92 cm
 const C_SURVEI_AWAL       = 208;
 const KEDALAMAN_ACUAN_A   = 149;
 const B_KIRI_AWAL         = 79;
@@ -965,15 +965,15 @@ const B_KANAN_AWAL        = 92;
 const D_TANGGUL_KIRI      = C_SURVEI_AWAL - B_KIRI_AWAL;  // 129 cm
 const D_TANGGUL_KANAN     = C_SURVEI_AWAL - B_KANAN_AWAL; // 116 cm
 
-// Batas status sungai (Sinkron dengan ESP32)
-const BATAS_WASPADA_B     = 45; // Waspada jika b_kiri <= 45 cm
-const BATAS_BAHAYA_B      = 20; // Bahaya jika b_kiri <= 20 cm
+// Batas status sungai
+const BATAS_WASPADA_B     = 45;
+const BATAS_BAHAYA_B      = 20;
 
-// Pengaturan database & kecepatan refresh (5 detik agar realtime)
+// Pengaturan database & polling realtime (5 detik)
 const JUMLAH_DATA       = 100;
 const JUMLAH_TABEL      = 8;
 const MAKS_RESULTS      = 8000;
-const INTERVAL_MS       = 5000; // 5 detik polling realtime
+const INTERVAL_MS       = 5000;
 const MAKS_HARI_RIWAYAT = 7;
 
 // Admin
@@ -1041,4 +1041,758 @@ function toLocalSqlTime(d) {
 // =====================================================
 
 function getStatus(code, bKiri = null) {
-    if (bKiri !== null && Number.isFinite(Number(bKiri)))
+    if (bKiri !== null && Number.isFinite(Number(bKiri))) {
+        const b = Number(bKiri);
+        if (b <= BATAS_BAHAYA_B) {
+            return { text:'BAHAYA', cls:'bahaya', color:'#dc2626' };
+        }
+        if (b <= BATAS_WASPADA_B) {
+            return { text:'WASPADA', cls:'waspada', color:'#b45309' };
+        }
+        return { text:'NORMAL', cls:'normal', color:'#059669' };
+    }
+
+    const raw = String(code || '').trim().toLowerCase();
+    if (raw === '3' || raw === 'bahaya') {
+        return { text:'BAHAYA', cls:'bahaya', color:'#dc2626' };
+    }
+    if (raw === '2' || raw === 'waspada') {
+        return { text:'WASPADA', cls:'waspada', color:'#b45309' };
+    }
+    return { text:'NORMAL', cls:'normal', color:'#059669' };
+}
+
+// =====================================================
+// API DATABASE
+// =====================================================
+
+async function requestFeeds(params={}) {
+    const url = new URL(API_URL, window.location.href);
+
+    Object.entries(params).forEach(([key,value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+            url.searchParams.set(key,value);
+        }
+    });
+
+    url.searchParams.set('_t', Date.now());
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+
+    try {
+        const response = await fetch(url.toString(),{
+            method:'GET',
+            headers:{
+                'Accept':'application/json'
+            },
+            cache:'no-store',
+            signal: controller.signal
+        });
+
+        if (!response.ok) {
+            throw new Error('HTTP '+response.status);
+        }
+
+        const data = await response.json();
+
+        if (data.success === false) {
+            throw new Error(data.message || 'API database error');
+        }
+
+        if (!Array.isArray(data.feeds)) {
+            throw new Error('Data feeds tidak ditemukan.');
+        }
+
+        return data.feeds;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// =====================================================
+// SELECTOR TANGGAL DAN JAM
+// =====================================================
+
+function initSelectors() {
+    const dateSelect = $('sel-date');
+    const hourSelect = $('sel-hour');
+
+    dateSelect.add(new Option('Terbaru (Live)','live'));
+
+    const today = new Date();
+
+    for (let i=0; i<=MAKS_HARI_RIWAYAT; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate()-i);
+
+        const value =
+            `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+        let label = d.toLocaleDateString('id-ID',{
+            weekday:'long',
+            day:'numeric',
+            month:'long',
+            year:'numeric'
+        });
+
+        if (i===0) label = 'Hari ini · '+label;
+        if (i===1) label = 'Kemarin · '+label;
+
+        dateSelect.add(new Option(label,value));
+    }
+
+    for (let h=0; h<24; h++) {
+        hourSelect.add(
+            new Option(`${pad(h)}:00 - ${pad(h)}:59`,String(h))
+        );
+    }
+
+    dateSelect.value = 'live';
+    hourSelect.value = 'all';
+
+    dateSelect.addEventListener('change',onRangeChange);
+    hourSelect.addEventListener('change',onRangeChange);
+}
+
+function isLive() {
+    return $('sel-date').value === 'live';
+}
+
+function getRange(dateStr,hourVal) {
+    const [y,m,d] = dateStr.split('-').map(Number);
+    let start,end;
+
+    if (hourVal==='all') {
+        start = new Date(y,m-1,d,0,0,0);
+        end = new Date(y,m-1,d+1,0,0,0);
+    } else {
+        const h = Number(hourVal);
+        start = new Date(y,m-1,d,h,0,0);
+        end = new Date(y,m-1,d,h+1,0,0);
+    }
+
+    end = new Date(end.getTime()-1000);
+
+    return {
+        start:toLocalSqlTime(start),
+        end:toLocalSqlTime(end)
+    };
+}
+
+async function onRangeChange() {
+    if (isLive()) {
+        historyRequestId++;
+        $('sel-hour').disabled = true;
+        $('visual-mode').innerText = '● DATA LIVE';
+
+        chartFeeds = liveFeeds;
+
+        updateChart(
+            chartFeeds,
+            'Data terbaru · '+JUMLAH_DATA+' titik terakhir'
+        );
+
+        return;
+    }
+
+    $('sel-hour').disabled = false;
+    $('visual-mode').innerText = '● DATA HISTORIS';
+
+    await loadHistory();
+}
+
+// =====================================================
+// GRAFIK CHART.JS
+// =====================================================
+
+function initChart() {
+    if (typeof Chart === 'undefined') {
+        $('chart-info').innerText = 'Grafik offline (CDN Chart.js tidak terjangkau)';
+        return;
+    }
+
+    const ctx = $('chart-tinggi').getContext('2d');
+    const gradient = ctx.createLinearGradient(0,0,0,300);
+
+    gradient.addColorStop(0,'rgba(14,165,233,.35)');
+    gradient.addColorStop(1,'rgba(14,165,233,.02)');
+
+    chart = new Chart(ctx,{
+        type:'line',
+        data:{
+            labels:[],
+            datasets:[{
+                label:'Sisa Tanggul Kiri (b_kiri)',
+                data:[],
+                borderColor:'#0284c7',
+                backgroundColor:gradient,
+                fill:true,
+                tension:.35,
+                borderWidth:2,
+                pointRadius:2,
+                pointHoverRadius:6
+            }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false,
+            animation:false,
+            interaction:{
+                mode:'index',
+                intersect:false
+            },
+            plugins:{
+                legend:{display:false},
+                tooltip:{
+                    callbacks:{
+                        label:context =>
+                            ' Sisa tanggul kiri (b_kiri): '+context.parsed.y+' cm'
+                    }
+                }
+            },
+            scales:{
+                y:{
+                    beginAtZero:true,
+                    suggestedMax:120,
+                    title:{
+                        display:true,
+                        text:'Sisa menuju tumpah (cm)'
+                    },
+                    grid:{color:'#e2e8f0'}
+                },
+                x:{
+                    ticks:{
+                        maxRotation:0,
+                        autoSkip:true
+                    },
+                    grid:{display:false}
+                }
+            }
+        }
+    });
+}
+
+function updateChart(feeds,infoText) {
+    if (!chart) return;
+
+    const multiDay = feeds.length>1 &&
+        parseDbDate(feeds[0].created_at).toDateString() !==
+        parseDbDate(feeds[feeds.length-1].created_at).toDateString();
+
+    chart.data.labels = feeds.map(f => {
+        const d = parseDbDate(f.created_at);
+        if (Number.isNaN(d.getTime())) return '-';
+
+        const time = d.toLocaleTimeString('id-ID',{
+            hour:'2-digit',
+            minute:'2-digit',
+            second:'2-digit'
+        });
+
+        return multiDay
+            ? `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${time}`
+            : time;
+    });
+
+    chart.data.datasets[0].data =
+        feeds.map(f => Number(hitungNilaiB(f).bKiri.toFixed(1)));
+
+    chart.data.datasets[0].pointRadius =
+        feeds.length>60 ? 0 : 2;
+
+    chart.update('none');
+
+    $('chart-info').innerText = feeds.length
+        ? `${infoText} · ${feeds.length} titik data`
+        : 'Tidak ada data pada periode ini';
+}
+
+async function loadHistory() {
+    const requestId = ++historyRequestId;
+    const date = $('sel-date').value;
+    const hour = $('sel-hour').value;
+    const {start,end} = getRange(date,hour);
+
+    $('chart-info').innerText = 'Mengambil data historis...';
+
+    try {
+        const feeds = await requestFeeds({
+            start,
+            end,
+            limit:MAKS_RESULTS
+        });
+
+        if (requestId !== historyRequestId) return;
+        if (isLive()) return;
+
+        chartFeeds = feeds;
+
+        const label = hour==='all'
+            ? 'Riwayat '+date
+            : `Riwayat ${date} pukul ${pad(Number(hour))}:00`;
+
+        updateChart(feeds,label);
+
+    } catch(err) {
+        if (requestId !== historyRequestId) return;
+        console.error(err);
+        chartFeeds = [];
+        updateChart([],'Gagal memuat riwayat');
+    }
+}
+
+// =====================================================
+// UPDATE METRIK DAN VISUALISASI
+// =====================================================
+
+function updateMetrics(feed) {
+    const { jarakC, bKiri, bKanan } = hitungNilaiB(feed);
+    const status = getStatus(feed.field3, bKiri);
+
+    const skalaMaks = B_KIRI_AWAL;
+    const terisi = Math.max(0, skalaMaks - bKiri);
+    const percent = Math.max(
+        0,
+        Math.min(100, (terisi / skalaMaks) * 100)
+    );
+
+    $('val-tinggi').innerHTML =
+        `${bKiri.toFixed(1)} <span>cm</span>`;
+
+    $('val-b-kanan').innerHTML =
+        `${bKanan.toFixed(1)} <span>cm</span>`;
+
+    $('val-jarak').innerHTML =
+        `${jarakC === null ? '—' : jarakC.toFixed(1)} <span>cm</span>`;
+
+    $('val-percent-note').innerText =
+        `Keterisian tanggul kiri: ${percent.toFixed(0)}% · 0 cm = mulai tumpah`;
+
+    $('val-status').innerText = status.text;
+    $('val-status').className = 'status '+status.cls;
+
+    updateRiverVisual(bKiri, bKanan, jarakC);
+}
+
+function updateRiverVisual(bKiri, bKanan, jarakC) {
+    const skalaVisual = 100;
+    const clampedB = Math.max(0, Math.min(skalaVisual, bKiri));
+    const ratioB = clampedB / skalaVisual;
+
+    const waterY = 168 + (ratioB * 165);
+
+    const water = $('water-fill');
+    const wave  = $('water-wave');
+    const wave2 = $('water-wave-2');
+
+    water.setAttribute('y', waterY);
+    water.setAttribute('height', 410 - waterY);
+
+    wave.setAttribute(
+        'd',
+        `M200 ${waterY} Q250 ${waterY-7} 300 ${waterY} T400 ${waterY} T500 ${waterY} T600 ${waterY} T700 ${waterY}`
+    );
+
+    wave2.setAttribute(
+        'd',
+        `M200 ${waterY+20} Q250 ${waterY+13} 300 ${waterY+20} T400 ${waterY+20} T500 ${waterY+20} T600 ${waterY+20} T700 ${waterY+20}`
+    );
+
+    $('sensor-line').setAttribute('y2', waterY);
+    $('sensor-point').setAttribute('cy', waterY);
+
+    $('spill-line-left').setAttribute('y1', 168);
+    $('spill-line-left').setAttribute('y2', waterY);
+
+    $('spill-line-right').setAttribute('y1', 153);
+    $('spill-line-right').setAttribute('y2', waterY);
+
+    $('svg-distance').textContent =
+        `Sensor (c): ${jarakC === null ? '—' : jarakC.toFixed(1)} cm`;
+
+    $('svg-spill-left').textContent =
+        `b_kiri: ${bKiri.toFixed(1)} cm`;
+
+    $('svg-spill-right').textContent =
+        `b_kanan: ${bKanan.toFixed(1)} cm`;
+
+    $('svg-water-height').textContent =
+        `SISA TUMPAH KIRI: ${bKiri.toFixed(1)} cm | KANAN: ${bKanan.toFixed(1)} cm`;
+
+    $('svg-left-height').textContent =
+        `b_kiri: ${bKiri.toFixed(1)} cm`;
+
+    $('svg-right-height').textContent =
+        `b_kanan: ${bKanan.toFixed(1)} cm`;
+
+    $('left-height').innerText =
+        `${bKiri.toFixed(1)} cm`;
+
+    $('right-height').innerText =
+        `${bKanan.toFixed(1)} cm`;
+
+    $('sensor-height').innerText =
+        C_SURVEI_AWAL+' cm';
+
+    $('water-ground-height').innerText =
+        KEDALAMAN_ACUAN_A+' cm';
+}
+
+// =====================================================
+// TABEL RIWAYAT
+// =====================================================
+
+function renderTable(feeds) {
+    const body = $('log-body');
+    body.innerHTML = '';
+
+    if (!feeds.length) {
+        body.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align:center">
+                    Belum ada data.
+                </td>
+            </tr>`;
+        return;
+    }
+
+    feeds.forEach(feed=>{
+        const { jarakC, bKiri, bKanan } = hitungNilaiB(feed);
+        const status = getStatus(feed.field3, bKiri);
+        const tr = document.createElement('tr');
+
+        const values = [
+            formatTime(feed.created_at),
+            bKiri.toFixed(1)+' cm',
+            bKanan.toFixed(1)+' cm',
+            jarakC === null ? '—' : jarakC.toFixed(1)+' cm'
+        ];
+
+        values.forEach(value=>{
+            const td = document.createElement('td');
+            td.textContent = value;
+            tr.appendChild(td);
+        });
+
+        const statusTd = document.createElement('td');
+        const badge = document.createElement('span');
+
+        badge.className = 'badge '+status.cls;
+        badge.textContent = status.text;
+
+        statusTd.appendChild(badge);
+        tr.appendChild(statusTd);
+
+        body.appendChild(tr);
+    });
+}
+
+// =====================================================
+// AMBIL DATA TERBARU (ANTI-OVERLAP & REALTIME)
+// =====================================================
+
+let isFetching = false;
+
+async function fetchDatabaseData() {
+    if (isFetching) return;
+    isFetching = true;
+
+    const sync = $('sync-status');
+
+    try {
+        const feeds = await requestFeeds({
+            limit:JUMLAH_DATA
+        });
+
+        if (feeds.length>0) {
+            liveFeeds = feeds;
+            const latest = feeds[feeds.length-1];
+
+            updateMetrics(latest);
+            renderTable(feeds.slice(-JUMLAH_TABEL).reverse());
+
+            if (isLive()) {
+                chartFeeds = liveFeeds;
+                updateChart(
+                    liveFeeds,
+                    'Data terbaru · '+JUMLAH_DATA+' titik terakhir'
+                );
+            }
+
+            sync.innerText =
+                'Terhubung · '+new Date().toLocaleTimeString('id-ID');
+            sync.className = 'sync ok';
+
+        } else {
+            liveFeeds = [];
+            renderTable([]);
+
+            if (isLive()) {
+                chartFeeds = [];
+                updateChart([],'Belum ada data');
+            }
+
+            sync.innerText = 'Belum ada data';
+            sync.className = 'sync';
+        }
+
+    } catch(err) {
+        console.error('Database Error:',err);
+        sync.innerText = window.location.protocol === 'https:'
+            ? 'Blokir HTTPS (Buka via HTTP)'
+            : 'Gagal terhubung';
+        sync.className = 'sync err';
+    } finally {
+        isFetching = false;
+    }
+}
+
+// =====================================================
+// EKSPOR DATA CSV DAN JSON
+// =====================================================
+
+function downloadFile(content,filename,mime) {
+    const blob = new Blob([content],{type:mime});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+
+    a.href = url;
+    a.download = filename;
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function exportData(format) {
+    if (!chartFeeds.length) {
+        alert('Tidak ada data untuk diunduh.');
+        return;
+    }
+
+    const stamp = new Date()
+        .toISOString()
+        .slice(0,19)
+        .replace(/[:T]/g,'-');
+
+    if (format==='csv') {
+        const header =
+            'Waktu,Sisa Tanggul Kiri b_kiri (cm),Sisa Tanggul Kanan b_kanan (cm),Jarak Sensor c (cm),Status';
+
+        const rows = chartFeeds.map(f=>{
+            const { jarakC, bKiri, bKanan } = hitungNilaiB(f);
+            const status = getStatus(f.field3, bKiri).text;
+            return [
+                `"${formatTime(f.created_at,true)}"`,
+                bKiri.toFixed(1),
+                bKanan.toFixed(1),
+                jarakC === null ? '' : jarakC.toFixed(1),
+                status
+            ].join(',');
+        });
+
+        downloadFile(
+            '\uFEFF'+[header,...rows].join('\n'),
+            `river_monitoring_${stamp}.csv`,
+            'text/csv;charset=utf-8'
+        );
+    }
+
+    if (format==='json') {
+        const payload = chartFeeds.map(f=>{
+            const { jarakC, bKiri, bKanan } = hitungNilaiB(f);
+            return {
+                waktu:f.created_at,
+                sisa_tanggul_kiri_cm:Number(bKiri.toFixed(1)),
+                sisa_tanggul_kanan_cm:Number(bKanan.toFixed(1)),
+                jarak_sensor_c_cm:jarakC === null ? null : Number(jarakC.toFixed(1)),
+                status:getStatus(f.field3, bKiri).text
+            };
+        });
+
+        downloadFile(
+            JSON.stringify(payload,null,2),
+            `river_monitoring_${stamp}.json`,
+            'application/json'
+        );
+    }
+}
+
+$('export-btn').addEventListener('click',()=>{
+    const format = prompt(
+        'Pilih format unduhan:\n1 = CSV (Excel)\n2 = JSON'
+    );
+
+    if (format==='1') exportData('csv');
+    if (format==='2') exportData('json');
+});
+
+// =====================================================
+// ADMIN DAN PENGATURAN GAMBAR
+// =====================================================
+
+const loginModal = $('login-modal');
+const adminModal = $('admin-modal');
+
+function openModal(modal) {
+    modal.classList.add('open');
+}
+
+function closeModal(modal) {
+    modal.classList.remove('open');
+}
+
+function openAdmin() {
+    $('login-user').value='';
+    $('login-pass').value='';
+    $('login-error').innerText='';
+    openModal(loginModal);
+}
+
+function tryLogin() {
+    const user = $('login-user').value.trim();
+    const pass = $('login-pass').value;
+
+    if (user===ADMIN_USER && pass===ADMIN_PASS) {
+        closeModal(loginModal);
+        openModal(adminModal);
+    } else {
+        $('login-error').innerText = 'Username atau password salah.';
+        $('login-pass').value='';
+    }
+}
+
+$('admin-btn').addEventListener('click',openAdmin);
+$('login-cancel').addEventListener('click',()=>closeModal(loginModal));
+$('login-submit').addEventListener('click',tryLogin);
+$('login-pass').addEventListener('keydown',e=>{
+    if(e.key==='Enter') tryLogin();
+});
+$('admin-close').addEventListener('click',()=>closeModal(adminModal));
+
+function readImage(file,callback) {
+    if(!file) return;
+    if(file.size>2*1024*1024) {
+        alert('Ukuran gambar maksimal 2 MB.');
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = e=>callback(e.target.result);
+    reader.readAsDataURL(file);
+}
+
+function applyLogo(data) {
+    if(data) {
+        $('logo-img').src=data;
+        $('logo-img').style.display='block';
+        $('logo-fallback').style.display='none';
+    } else {
+        $('logo-img').removeAttribute('src');
+        $('logo-img').style.display='none';
+        $('logo-fallback').style.display='block';
+    }
+}
+
+function applyWatermark(data) {
+    const wm=$('watermark');
+    if(data) {
+        wm.style.backgroundImage=`url("${data}")`;
+        wm.classList.add('show');
+    } else {
+        wm.style.backgroundImage='';
+        wm.classList.remove('show');
+    }
+}
+
+function saveSetting(key,value) {
+    try {
+        if(value) localStorage.setItem(key,value);
+        else localStorage.removeItem(key);
+    } catch(err) {
+        alert('Penyimpanan browser penuh.');
+    }
+}
+
+function loadImages() {
+    try {
+        applyLogo(localStorage.getItem(STORAGE_LOGO));
+        applyWatermark(localStorage.getItem(STORAGE_WM));
+    } catch(err) {}
+}
+
+$('btn-logo').addEventListener('click',()=>$('file-logo').click());
+$('btn-wm').addEventListener('click',()=>$('file-wm').click());
+
+$('file-logo').addEventListener('change',e=>{
+    readImage(e.target.files[0],data=>{
+        saveSetting(STORAGE_LOGO,data);
+        applyLogo(data);
+    });
+    e.target.value='';
+});
+
+$('file-wm').addEventListener('change',e=>{
+    readImage(e.target.files[0],data=>{
+        saveSetting(STORAGE_WM,data);
+        applyWatermark(data);
+    });
+    e.target.value='';
+});
+
+$('btn-reset').addEventListener('click',()=>{
+    if(!confirm('Reset logo dan watermark?')) return;
+    saveSetting(STORAGE_LOGO,null);
+    saveSetting(STORAGE_WM,null);
+    applyLogo(null);
+    applyWatermark(null);
+});
+
+[loginModal,adminModal].forEach(modal=>{
+    modal.addEventListener('click',e=>{
+        if(e.target===modal) closeModal(modal);
+    });
+});
+
+// =====================================================
+// BERSIHKAN CACHE SERVICE WORKER LAMA
+// =====================================================
+
+if('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(reg => reg.unregister());
+    }).catch(()=>{});
+}
+
+// =====================================================
+// MENJALANKAN SISTEM (REALTIME 5 DETIK)
+// =====================================================
+
+loadImages();
+
+$('left-height').innerText         = B_KIRI_AWAL.toFixed(1)+' cm';
+$('right-height').innerText        = B_KANAN_AWAL.toFixed(1)+' cm';
+$('sensor-height').innerText       = C_SURVEI_AWAL+' cm';
+$('water-ground-height').innerText = KEDALAMAN_ACUAN_A+' cm';
+
+$('svg-left-height').textContent   = `b_kiri: ${B_KIRI_AWAL.toFixed(1)} cm`;
+$('svg-right-height').textContent  = `b_kanan: ${B_KANAN_AWAL.toFixed(1)} cm`;
+
+initSelectors();
+initChart();
+
+fetchDatabaseData();
+setInterval(fetchDatabaseData, INTERVAL_MS);
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isLive()) {
+        fetchDatabaseData();
+    }
+});
+
+</script>
+
+</body>
+</html>
